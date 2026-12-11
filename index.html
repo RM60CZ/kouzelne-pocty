@@ -258,7 +258,7 @@ const HERO_HP=5;
 const $=id=>document.getElementById(id);
 let S;
 
-const MEM={},SYNC=['kp-lay','kp-d1','kp-d2','kp-theme','kp-log','kp-train','kp-sets'];let CREF=null,cT,touched=false;const PREFK=['kp-lay','kp-d1','kp-d2'];
+const MEM={},SYNC=['kp-lay','kp-d1','kp-d2','kp-theme','kp-log','kp-train','kp-sets','kp-stars'];let CREF=null,cT,touched=false;const PREFK=['kp-lay','kp-d1','kp-d2'];
 const ST={get(k){try{const v=localStorage.getItem(k);if(v!=null)return v}catch(e){}return k in MEM?MEM[k]:null},
   set(k,v){v=String(v);MEM[k]=v;try{localStorage.setItem(k,v)}catch(e){}if(CREF&&SYNC.includes(k))cloudSave()}};
 function cloudSave(){clearTimeout(cT);cT=setTimeout(()=>{const d={};SYNC.forEach(k=>{const v=ST.get(k);if(v!=null)d[k]=v});CREF.set(d).catch(()=>{})},500)}
@@ -268,8 +268,9 @@ async function cloudInit(){try{
   const ref=db.collection('data/users/'+id).doc('kp');
   const snap=await Promise.race([ref.get(),new Promise((_,no)=>setTimeout(()=>no('cas'),10000))]);
   if(snap.exists){const d=snap.data()||{};SYNC.forEach(k=>{if(typeof d[k]==='string'&&!(touched&&PREFK.includes(k))){MEM[k]=d[k];try{localStorage.setItem(k,d[k])}catch(e){}}});
-    // čas tréninku: načíst znovu z cloudu a přičíst to, co tu mezitím přibylo (u každého dne platí větší hodnota)
-    if(typeof d['kp-train']==='string'){const loc=TRN;TRN=null;const T=getTrain();if(loc)Object.keys(loc).forEach(k=>{const o=T[k]=T[k]||{};Object.keys(loc[k]).forEach(dd=>{o[dd]=Math.max(o[dd]||0,loc[k][dd])})});trDirty=true}
+    // čas tréninku: platí verze z cloudu (i po smazání heslem na jiném zařízení), místní kopie se zahodí
+    if(typeof d['kp-train']==='string'){TRN=null;trDirty=false}
+    if(typeof d['kp-stars']==='string'&&S){S.stars=getStars();save();if(!$('mon').dataset.anim)render()}
     CREF=ref;
     try{const th=ST.get('kp-theme');if(th==='light'||th==='dark'){document.documentElement.dataset.theme=th;showTheme()}}catch(e){}
     if(touched)cloudSave();
@@ -455,7 +456,7 @@ function fireworks(big){
   requestAnimationFrame(step);
 }
 function win(){
-  const R=S.rec||{q:0,ok1:0,fix:0,nev:0},s=R.ok1;S.stars[S.m]=Math.max(S.stars[S.m]||0,s);
+  const R=S.rec||{q:0,ok1:0,fix:0,nev:0},s=R.ok1;S.stars[S.m]=Math.max(S.stars[S.m]||0,s);saveStars();
   trainCommit();addSet('Dokončeno');const top=logGame('Dokončeno');fireworks(!!top);
   modal(`<h2>${MONS[S.m].n} odešel!</h2><div class="st">${s}★/${R.q}</div>${top?'<p><b>Nový výsledek mezi 5 nejlepšími!</b></p>':''}<p>Napoprvé ${R.ok1}, opraveno ${R.fix}, ${R.nev?'NEVÍM '+chyb(R.nev):'bez chyby'}.</p><p>Souboj trval ${mmss(S.ft)}, průměrně ${secs(S.ft/Math.max(1,R.q))} na 1 příklad.</p><button class="btn" id="mNext">NOVÁ HRA</button>`);
   // další bručoun nepřichází sám: hráč si ho vybere v řádku nebo zase klikne na Ano
@@ -518,7 +519,7 @@ const resetDlg=()=>{if(busy||S.started||$('modal').classList.contains('on'))retu
   modal(`<input type="password" id="rkod" class="sel" autocomplete="off" style="width:100%;text-align:center;font-size:22px;letter-spacing:6px">`);$('box').classList.add('rbox');
   const inp=$('rkod');inp.focus();
   const go=()=>{if(inp.value.trim().toUpperCase()!=='RMHK'){inp.value='';return}
-    ST.set('kp-log','[]');ST.set('kp-sets','[]');TRN={};trDirty=false;ST.set('kp-train','{}');S.stars=[];save();
+    ST.set('kp-log','[]');ST.set('kp-sets','[]');TRN={};trDirty=false;PEND={};ST.set('kp-train','{}');S.stars=[];saveStars();save();
     $('modal').classList.remove('on');render();msg('Výsledky jsou smazané.','ok')};
   inp.oninput=()=>{if(inp.value.trim().length>=4)go()};
   inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')$('modal').classList.remove('on')};
@@ -526,6 +527,9 @@ const resetDlg=()=>{if(busy||S.started||$('modal').classList.contains('on'))retu
 $('hero').addEventListener('dblclick',resetDlg);
 // ===== TRÉNINK: shrnutí posledních 10 dní pro rodiče a učitele =====
 // každá dohraná (nebo vzdaná) sada se ukládá zvlášť, drží se jen posledních 10 dní
+// hvězdičky u bručounů: vlastní klíč, aby se synchronizovaly a smazaly i v cloudu
+const getStars=()=>{try{const a=JSON.parse(ST.get('kp-stars')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
+const saveStars=()=>{try{ST.set('kp-stars',JSON.stringify(S.stars))}catch(e){}};
 const getSets=()=>{try{const a=JSON.parse(ST.get('kp-sets')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
 function addSet(stav){const R=S.rec;if(!R||!R.q)return;const old=from10();
   const A=getSets().filter(e=>dayKey(new Date(e.t))>=old);
@@ -665,6 +669,7 @@ function start(data){
   // znovunačtení stránky = rozehraná hra se zrušila a nikam se nezapisuje; pamatuje se jen bručoun, hvězdičky a nastavení
   if(saved&&MONS[saved.m]&&saved.stats){S.m=saved.m;if(Array.isArray(saved.stars))S.stars=saved.stars;S=fresh()}
   const p0=pref();S.lay=p0.lay;S.d1=p0.d1;S.d2=p0.d2;
+  if(ST.get('kp-stars')!=null)S.stars=getStars();else saveStars();
   newQ();flowers();ask();save();
   render();
 }

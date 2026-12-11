@@ -15,8 +15,8 @@
    COLOUR zimní obloha, sníh, modré stíny, jedle, korálová #ff5a5f pro zásah, žlutá #ffc93c pro hvězdy; v noci tmavá obloha
    TYPE   Baloo 2 pro nadpisy a čísla, Nunito pro text
    LAYOUT nahoře název, Trénink, Jak hrát?, vzhled a NOVÁ HRA; pod tím aréna a řádek bručounů; dole nastavení + nejlepší výsledky, příklad + klávesnice; na mobilu pod sebou */
-:root{color-scheme:light dark;--bg:light-dark(#fff8e7,#0f1a2c);--ink:light-dark(#1d2330,#f2f4f8);--card:light-dark(#ffffff,#18263d);--line:light-dark(#e6dcc3,#2c3d5a);--sky1:light-dark(#a9d4f5,#12233f);--sky2:light-dark(#e9f4fd,#2f4a73);--mtn:light-dark(#c9def2,#3d5679);--hill:light-dark(#eef5fc,#93a9c6);--grass:light-dark(#ffffff,#b9c9de);--shade:light-dark(#d6e6f5,#7f95b3);--coral:#ff5a5f;--sun:#ffc93c;--blue:#2f7df6;--green:#22a35a;--muted:light-dark(#5b6476,#a9b3c6)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:light-dark(#fff8e7,#0f1a2c);--ink:light-dark(#1d2330,#f2f4f8);--card:light-dark(#ffffff,#18263d);--line:light-dark(#e6dcc3,#2c3d5a);--sky1:light-dark(#a9d4f5,#12233f);--sky2:light-dark(#e9f4fd,#2f4a73);--mtn:light-dark(#c9def2,#3d5679);--hill:light-dark(#eef5fc,#93a9c6);--grass:light-dark(#ffffff,#b9c9de);--shade:light-dark(#d6e6f5,#7f95b3);--coral:#ff5a5f;--sun:#ffc93c;--blue:#2f7df6;--green:#22a35a;--muted:light-dark(#5b6476,#a9b3c6)}
+:root[data-theme=light]{color-scheme:light}
 .top .themes{margin-left:auto}.top .themes+.endb{margin-left:0}.themes button{font-size:20px;line-height:1;padding:4px 10px}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -498,10 +498,11 @@ $('d1').onchange=()=>{if(busy){render();return}const v=+$('d1').value;quitAsk(()
 $('d2').onchange=()=>{if(busy){render();return}const v=+$('d2').value;quitAsk(()=>{S.d2=v;changed()},render)};
 $('lay').onchange=()=>{if(busy||isDiv()){$('lay').value=layNow();return}const v=$('lay').value;quitAsk(()=>{S.lay=v;changed()},render)};
 $('endb').onclick=()=>{if(busy)return;quitAsk(()=>{$('modal').classList.remove('on');S=fresh();begin()})};
-const curTheme=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+// výchozí je tmavý vzhled; světlý jen po ručním přepnutí
+const curTheme=()=>document.documentElement.dataset.theme==='light'?'light':'dark';
 const showTheme=()=>document.querySelectorAll('#theme button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===curTheme()));
 try{const th=ST.get('kp-theme');if(th==='light'||th==='dark')document.documentElement.dataset.theme=th}catch(e){}
-showTheme();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',showTheme);
+showTheme();
 $('theme').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.documentElement.dataset.theme=b.dataset.t;try{ST.set('kp-theme',b.dataset.t)}catch(e){}showTheme()};
 // dvojklik na šaška vlevo: smazání všech výsledků, chráněné kódem (ve zdroji je jen jeho otisk)
 const hk=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return 4294967296*(2097151&b)+(a>>>0)};

@@ -432,7 +432,7 @@ function runAway(){busy=true;const el=$('mon');msg(`${MONS[S.m].n} se ti klaní.
   // poražený bručoun se nejdřív ukloní šaškovi, pak odejde
   el.dataset.anim='1';el.classList.add('bow');setTimeout(()=>{el.classList.remove('bow');walk(true,()=>{S.iceMon=[];save();busy=false;msg(`${MONS[S.m].n} odešel!`,'ok');win()})},RM?0:1500)}
 const chyb=n=>n+' '+(n===1?'chyba':n>=2&&n<=4?'chyby':'chyb');
-function newFight(){S.rec={q:0,ok1:0,fix:0,nev:0,err:0};S.logged=false;S.cfg={m:S.m,lay:layNow(),d1:S.d1,d2:S.d2}}
+function newFight(){PEND={};S.rec={q:0,ok1:0,fix:0,nev:0,err:0};S.logged=false;S.cfg={m:S.m,lay:layNow(),d1:S.d1,d2:S.d2}}
 // ohňostroj: malý po dohrané sadě, velký při zařazení mezi 5 nejlepších
 function fireworks(big){
   if(RM)return;
@@ -456,7 +456,7 @@ function fireworks(big){
 }
 function win(){
   const R=S.rec||{q:0,ok1:0,fix:0,nev:0},s=R.ok1;S.stars[S.m]=Math.max(S.stars[S.m]||0,s);
-  addSet('Dokončeno');const top=logGame('Dokončeno');fireworks(!!top);
+  trainCommit();addSet('Dokončeno');const top=logGame('Dokončeno');fireworks(!!top);
   modal(`<h2>${MONS[S.m].n} odešel!</h2><div class="st">${s}★/${R.q}</div>${top?'<p><b>Nový výsledek mezi 5 nejlepšími!</b></p>':''}<p>Napoprvé ${R.ok1}, opraveno ${R.fix}, ${R.nev?'NEVÍM '+chyb(R.nev):'bez chyby'}.</p><p>Souboj trval ${mmss(S.ft)}, průměrně ${secs(S.ft/Math.max(1,R.q))} na 1 příklad.</p><button class="btn" id="mNext">NOVÁ HRA</button>`);
   // další bručoun nepřichází sám: hráč si ho vybere v řádku nebo zase klikne na Ano
   $('mNext').onclick=()=>{const st=S.stars;S=fresh();S.stars=st;S.gone=false;close();busy=true;walk(false,()=>{busy=false;ask();render();save()})};
@@ -464,7 +464,7 @@ function win(){
 }
 function lose(){
   S.over=true;S.overReady=false;S.started=false;S.heroSad=true;S.monSad=false;
-  addSet('Šašek se vzdal');logGame('Šašek se vzdal');
+  trainCommit();addSet('Šašek se vzdal');logGame('Šašek se vzdal');
   msg('Šašek se vzdává.','bad');render();save();
   setTimeout(()=>{S.overReady=true;render();save()},RM?0:1500);
 }
@@ -580,7 +580,7 @@ function trainReport(){
 <div><h3>⚠️ Co mu nejde</h3>${li(bad.map(c=>`${nm(c)}: ${why(c)}`))}</div></div>
 <div class="tbx"><div><h3>⏱️ Dal tomu málo času</h3>${li(little.map(x=>`<b>${x.M.n} ${x.M.s}</b> (${x.M.t}): ${x.ms?durM(x.ms):'vůbec'}`))}</div>
 <div><h3>💡 Nemusí už tolik</h3>${li(easy.map(c=>`${nm(c)} umí, zkusit víc číslic`))}</div></div>
-<p class="tz">Úspěšnost, chyby a vývoj se počítají zvlášť pro každou náročnost, jen z dohraných a vzdaných sad. Sada ukončená předčasně se nezapisuje. Do času se u jednoho příkladu počítá nejvýš 1 minuta, delší nečinnost ne. Málo času = méně než 5 minut za 10 dní.</p>
+<p class="tz">Úspěšnost, chyby a vývoj se počítají zvlášť pro každou náročnost, jen z dohraných a vzdaných sad. Sada ukončená předčasně se nezapisuje a nepočítá se ani do času. Do času se u jednoho příkladu počítá nejvýš 1 minuta, delší nečinnost ne. Málo času = méně než 5 minut za 10 dní.</p>
 <button class="btn" id="tClose">Zavřít</button>`,true);
   $('box').classList.add('trep');$('tClose').onclick=()=>$('modal').classList.remove('on');
 }
@@ -624,7 +624,10 @@ let TRN=null,trDirty=false;
 const from10=()=>{const n=new Date();return dayKey(new Date(n.getFullYear(),n.getMonth(),n.getDate()-9))};
 function trainTrim(T){const old=from10();let ch=false;Object.keys(T).forEach(k=>{const o=T[k];Object.keys(o).forEach(d=>{if(d<old){delete o[d];ch=true}});if(!Object.keys(o).length){delete T[k];ch=true}});return ch}
 const getTrain=()=>{if(!TRN){try{TRN=JSON.parse(ST.get('kp-train')||'{}')||{}}catch(e){TRN={}}if(trainTrim(TRN))trDirty=true}return TRN};
-function trainAdd(dt){const T=getTrain(),k=gkey({m:S.m,lay:layNow(),d1:S.d1,d2:S.d2}),d=dayKey(new Date());(T[k]=T[k]||{})[d]=(T[k][d]||0)+dt;trDirty=true}
+// čas rozehrané sady se drží stranou a do tréninku se připíše až po dohrání (nebo když se šašek vzdá); nedokončená sada se nepočítá
+let PEND={};
+function trainAdd(dt){const d=dayKey(new Date());PEND[d]=(PEND[d]||0)+dt}
+function trainCommit(){const T=getTrain(),k=gkey({m:S.m,lay:layNow(),d1:S.d1,d2:S.d2});Object.keys(PEND).forEach(d=>{(T[k]=T[k]||{})[d]=(T[k][d]||0)+PEND[d]});PEND={};trDirty=true;trainFlush()}
 function trainFlush(){if(!trDirty)return;trDirty=false;const T=getTrain();trainTrim(T);try{ST.set('kp-train',JSON.stringify(T))}catch(e){}}
 setInterval(trainFlush,5000);addEventListener('pagehide',trainFlush);
 const dur=ms=>{const s=Math.round(ms/1000);if(s<60)return s+' s';const m=Math.floor(s/60);if(m<60)return m+' min '+(s%60)+' s';return Math.floor(m/60)+' h '+(m%60)+' min'};

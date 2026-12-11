@@ -41,6 +41,10 @@ document.getElementById('go').onclick=async()=>{
   l.href=u;l.download='centralni-kod.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
   document.getElementById('c1').value=document.getElementById('c2').value='';
   msg('Soubor centralni-kod.json je stažený.',true)};
+// Enter: z prvního pole do druhého, ve druhém vytvoří soubor
+document.getElementById('c1').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('c2').focus()}};
+document.getElementById('c2').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('go').click()}};
+document.getElementById('c1').focus();
 </script>
 </body>
 </html>

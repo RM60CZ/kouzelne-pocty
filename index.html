@@ -747,7 +747,10 @@ function scrKid(k,mode){G={mode:'kid'};const nm=mode!=='pin',pn=mode!=='ren';
   $('gback').onclick=()=>panel();
   $('gok').onclick=async()=>{if(G.busy)return;let name,pin;
     if(nm){name=$('gname').value.trim();if(!name)return gMsg('Napiš jméno.');if(DEV.kids.some(x=>x!==k&&x.name.toLowerCase()===name.toLowerCase()))return gMsg('Toto jméno už tu je.')}
-    if(pn){const a=$('gp1').value,b=$('gp2').value;if(!/^\d{4,6}$/.test(a))return gMsg('PIN musí mít 4 až 6 číslic.');if(a!==b)return gMsg('PINy se neshodují.');G.busy=true;pin=await mkHash(a);G.busy=false}
+    if(pn){const a=$('gp1').value,b=$('gp2').value;if(!/^\d{4,6}$/.test(a))return gMsg('PIN musí mít 4 až 6 číslic.');if(a!==b)return gMsg('PINy se neshodují.');G.busy=true;
+      // každé dítě musí mít jiný PIN, jinak by se jedno přihlásilo za druhé
+      for(const x of DEV.kids)if(x!==k&&await okHash(a,x.pin)){G.busy=false;return gMsg('Tento PIN už má jiné dítě, zvol jiný.')}
+      pin=await mkHash(a);G.busy=false}
     if(mode==='add'){const id='d'+Date.now().toString(36);if(!DEV.kids.length)adopt(id);DEV.kids.push({id,name,pin,fail:0})}
     else{if(nm)k.name=name;if(pn){k.pin=pin;k.fail=0}}
     saveDev();panel(mode==='add'?`Přidáno: ${name}`:'Uloženo.')}}

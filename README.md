@@ -19,4 +19,5 @@ Hra je jeden soubor `index.html`, stačí ho otevřít v prohlížeči.
 
 - Dvojklik na šaška vlevo a slovo `zkratka` (okno se samo zavře). Místo NEVÍM je pak tlačítko VÝSLEDEK: ukáže výsledek,
   dalším stiskem (DALŠÍ) přijde nový příklad. Hra jinak běží normálně, ale nikam se nic nezapisuje.
+  Při přepnutí bručouna, nastavení nebo NOVÉ HŘE se neptá na ukončení a vrátí se na úvodní „Dáme koulovačku?“.
 - Vypne se stejně: dvojklik na šaška a slovo `zkratka`. Také odhlášením nebo znovunačtením stránky.

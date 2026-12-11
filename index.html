@@ -265,6 +265,7 @@ const MONS=[
 const HERO_HP=5;
 const $=id=>document.getElementById(id);
 let S;
+let ZK=false; // zkoušení dětí (zkratka): hra běží normálně, ale nic se nezapisuje
 
 // ===== ÚLOŽIŠTĚ: data každého dítěte zvlášť (klíč kp-<id>-...), nic se neposílá ven =====
 let CUR=null; // přihlášené dítě
@@ -316,7 +317,7 @@ function flowers(){let s=7,g='',t='';const rnd=()=>(s=s*16807%2147483647)/214748
   $('flowers').innerHTML=g;$('trees').innerHTML=t;
   $('snow').innerHTML=Array.from({length:34},()=>`<i style="left:${(rnd()*100).toFixed(1)}%;width:${(3+rnd()*5).toFixed(0)}px;animation-duration:${(6+rnd()*8).toFixed(1)}s;animation-delay:-${(rnd()*14).toFixed(1)}s;--x:${(rnd()*40-20).toFixed(0)}px"></i>`).join('')}
 
-function newQ(){S.q=gen();S.ans='';S.red=false;S.miss=false;S.qt=0;S.idle=0;S.idleMsg=false;clock()}
+function newQ(){S.q=gen();S.ans='';S.red=false;S.miss=false;S.shown=false;S.qt=0;S.idle=0;S.idleMsg=false;clock()}
 const mmss=ms=>{const t=Math.floor(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const secs=ms=>(ms/1000).toFixed(ms<10000?1:0).replace('.',',')+' s';
 function clock(){$('tq').textContent=Math.floor(S.qt/1000)+' s';$('tf').textContent=mmss(S.ft)}
@@ -342,6 +343,7 @@ function render(){
   $('task').innerHTML=S.started?(LY==='v'?`<div class="col" aria-label="${S.q.a} ${sym[S.q.op]} ${S.q.b}"><span></span><span>${fmt(S.q.a)}</span><span>${sym[S.q.op]}</span><span>${fmt(S.q.b)}</span><span class="rule"></span><span></span>${an}</div>`:`${fit.two?`<div class="big two"><span class="n1">${fmt(S.q.a)}</span><span class="tl">&nbsp;${sym[S.q.op]} ${fmt(S.q.b)} =</span><span class="rs">${an}</span></div>`:`<div class="big">${fmt(S.q.a)} ${sym[S.q.op]} ${fmt(S.q.b)} = ${an}</div>`}`):'<span class="wait">Příklad se ukáže po začátku koulovačky.</span>';
   $('task').style.fontSize=S.started?fit.px+'px':'';
   $('streak').textContent=S.streak>=2?`Série ${S.streak} v řadě`:'';
+  $('pad').querySelector('.nevim').textContent=ZK?(S.shown?'DALŠÍ':'VÝSLEDEK'):'NEVÍM';
   best();
   $('road').innerHTML=MONS.map((x,i)=>`<button type="button" class="stop${i===S.m?' now':''}" data-i="${i}" aria-pressed="${i===S.m}" title="Koulovat s bručounem ${x.n} (${x.t})"><span class="dot" style="background:${x.c}">${i+1}</span>${x.n}<span class="sg" aria-label="${x.t}">${x.s}</span><span class="st">${S.stars[i]?S.stars[i]+'★':''}</span></button>`).join('');
 }
@@ -451,13 +453,22 @@ function fireworks(big){
   requestAnimationFrame(step);
 }
 function win(){
+  if(ZK){PEND={};modal(`<h2>${MONS[S.m].n} odešel!</h2><p>Zkoušení: nic se nezapsalo.</p><button class="btn" id="mNext">NOVÁ HRA</button>`);$('mNext').onclick=nextGame;save();return}
   const R=S.rec,s=R.ok1;S.stars[S.m]=Math.max(S.stars[S.m]||0,s);saveStars();
   trainCommit();addSet();const top=logGame();fireworks(!!top);
   modal(`<h2>${MONS[S.m].n} odešel!</h2><div class="st">${s}★/${R.q}</div>${top?'<p><b>Nový výsledek mezi 5 nejlepšími!</b></p>':''}<p>Napoprvé ${R.ok1}, opraveno ${R.fix}, ${R.nev?'NEVÍM '+chyb(R.nev):'bez chyby'}.</p><p>Souboj trval ${mmss(S.ft)}, průměrně ${secs(S.ft/Math.max(1,R.q))} na 1 příklad.</p><button class="btn" id="mNext">NOVÁ HRA</button>`);
   // další bručoun nepřichází sám: hráč si ho vybere v řádku nebo zase klikne na Ano
-  $('mNext').onclick=()=>{S=fresh();S.gone=false;close();busy=true;walk(false,()=>{busy=false;ask();render();save()})};
+  $('mNext').onclick=nextGame;
   save();
 }
+function nextGame(){S=fresh();S.gone=false;close();busy=true;walk(false,()=>{busy=false;ask();render();save()})}
+// zkoušení: dvojklik na šaška vlevo a slovo „zkratka“ (bez potvrzení); stejně se i vypne. Zapnutí i vypnutí začíná novou sadu
+function setZK(on){ZK=on;PEND={};$('modal').classList.remove('on');S=fresh();newQ();ask();msg(on?'Zkoušení je zapnuté, nic se nezapisuje. Klikni na Ano u bručouna.':'Zkoušení je vypnuté, hra se zase zapisuje. Klikni na Ano u bručouna.');render();save()}
+function zkAsk(){if(busy||$('modal').classList.contains('on')||$('gate').classList.contains('on'))return;
+  modal('<h2>Napiš slovo</h2><input class="gin" id="zkw" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Slovo"><p></p><button class="btn" id="zkN">Zpět</button>');
+  $('zkw').oninput=()=>{if($('zkw').value.trim().toLowerCase()==='zkratka')setZK(!ZK)};
+  $('zkN').onclick=()=>$('modal').classList.remove('on');
+  $('zkw').focus()}
 function lose(){
   S.over=true;S.overReady=false;S.started=false;S.heroSad=true;S.monSad=false;
   // šašek se vzdal = sada není dohraná: nezapisuje se a její čas se nepočítá
@@ -472,6 +483,9 @@ function close(){$('modal').classList.remove('on');newQ();ask();render();save()}
 function press(k){
   if(busy||!S.started||$('modal').classList.contains('on'))return;
   S.idle=0;if(S.idleMsg){S.idleMsg=false;msg('')}
+  // zkratka: první stisk jen ukáže výsledek (bez koule, bez ztráty života), druhý dá nový příklad
+  if(ZK&&k==='nevim'){if(S.shown)newQ();else{S.ans=String(S.q.res);S.red=false;S.shown=true;msg('')}render();return}
+  if(ZK&&S.shown)return;
   if(k==='nevim'){submit(true);return}
   const L=String(S.q.res).length;
   if(k==='del'){if(!S.ans)return;S.ans=S.ans.slice(0,-1);S.red=false}
@@ -487,7 +501,7 @@ $('yes').onclick=begin;
 // pojistka: rozehranou sadu nejde zrušit jedním omylem; zrušená sada se nikam nezapisuje
 // nedohraná sada se nikam nezapisuje; sw=true: přepnutí bručouna (porušení pravidel, hra končí)
 function quitAsk(go,undo,sw=false){const R=S.rec;
-  if(!S.started||!R||!R.q||$('modal').classList.contains('on')){go();return}
+  if(ZK||!S.started||!R||!R.q||$('modal').classList.contains('on')){go();return}
   modal(`<h2>Ukončit sadu?</h2><p>${sw?'Přepnutím na jiného bručouna hra skončí. ':''}Rozehraná sada (${R.q} z ${MONS[S.m].hp} příkladů) se nedokončí a nikam se nezapíše.</p><button class="btn" id="qN">Hrát dál</button><button class="btn red" id="qY">Ukončit</button>`);
   $('qY').onclick=()=>{$('modal').classList.remove('on');go()};
   $('qN').onclick=()=>{$('modal').classList.remove('on');undo&&undo()}}
@@ -649,7 +663,7 @@ document.addEventListener('keydown',e=>{
 
 // spustí hru přihlášenému dítěti; rozehraná sada se nikdy nezachovává, pamatuje se jen bručoun, hvězdičky a nastavení
 function start(){
-  S=null;S=fresh();let saved=null;
+  ZK=false;S=null;S=fresh();let saved=null;
   try{saved=JSON.parse(ST.get('kp-state')||'null')}catch(e){}
   if(saved&&MONS[saved.m])S.m=saved.m;
   S.stars=getStars();S=fresh();
@@ -659,7 +673,7 @@ let taskW=0;const roTask=new ResizeObserver(()=>{const w=$('task').clientWidth;i
 let lastT=Date.now();
 const ticker=setInterval(()=>{const n=Date.now(),dt=Math.min(n-lastT,1000);lastT=n;if(!S||!CUR||!S.started||document.hidden||$('modal').classList.contains('on'))return;S.qt+=dt;
   // nečinnost: bez stisku klávesy se do souboje a tréninku počítá nejvýš 60 s
-  S.idle=(S.idle||0)+dt;if(S.idle<=IDLE){S.ft+=dt;trainAdd(dt)}else if(!S.idleMsg){S.idleMsg=true;msg('Stopky souboje stojí, dlouho se nic neděje. Napiš výsledek a pokračuj.','bad')}
+  S.idle=(S.idle||0)+dt;if(S.idle<=IDLE){S.ft+=dt;trainAdd(dt)}else if(!S.idleMsg&&!ZK){S.idleMsg=true;msg('Stopky souboje stojí, dlouho se nic neděje. Napiš výsledek a pokračuj.','bad')}
   clock()},200);
 const IDLE=60000;
 // ===== PŘIHLÁŠENÍ: děti s PINem, rodičovský kód, centrální kód =====
@@ -770,7 +784,7 @@ function logout(){if(!CUR)return;if(busy){setTimeout(logout,400);return}
 ['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{lastAct=Date.now()},true));
 setInterval(()=>{const idle=Date.now()-lastAct;if(PM&&idle>PIDLE)gateHome();else if(CUR&&idle>KIDLE)logout()},5000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>60000){if(CUR)logout();else if(PM)gateHome()}});
-function gateInit(){loadDev();loadCentral();$('outb').onclick=()=>logout();dbl($('mon'),parentAsk);
+function gateInit(){loadDev();loadCentral();$('outb').onclick=()=>logout();dbl($('mon'),parentAsk);dbl($('hero'),zkAsk);
   whoUpd();if(profiles())scrWho();else{gOff();start()}}
 flowers();gateInit();
 }

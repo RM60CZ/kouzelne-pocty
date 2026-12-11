@@ -13,3 +13,9 @@ Hra je jeden soubor `index.html`, stačí ho otevřít v prohlížeči.
   a výsledky má zvlášť. Mazat výsledky může jen rodič.
 - Centrální kód otevře rodičovský režim na každém zařízení. V repozitáři je jen jeho otisk
   v souboru `centralni-kod.json`; nový soubor vytvoří stránka `centralni-kod.html`.
+
+## Zkoušení dětí (zkratka)
+
+- Dvojklik na šaška vlevo a slovo `zkratka` (okno se samo zavře). Místo NEVÍM je pak tlačítko VÝSLEDEK: ukáže výsledek,
+  dalším stiskem (DALŠÍ) přijde nový příklad. Hra jinak běží normálně, ale nikam se nic nezapisuje.
+- Vypne se stejně: dvojklik na šaška a slovo `zkratka`. Také odhlášením nebo znovunačtením stránky.

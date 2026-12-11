@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kouzelné počty</title>
+<meta name="claude:search" content="Dětská matematická hra: šašek koulovačkou poráží šest bručounů. Každý bručoun má své počty: Mlhoš sčítání, Kapalín odčítání, Bublinec obojí, Trnatka násobení, Půlík dělení beze zbytku a Šutrák mix sčítání, odčítání a násobení. Hráč volí bručouna, zápis vedle sebe nebo pod sebou a počet číslic obou čísel. Sada má 15 příkladů, hvězdička za každý příklad spočítaný napoprvé, tlačítko NEVÍM se počítá jako chyba. U každého nastavení se drží 5 nejlepších výsledků a čas tréninku za posledních 10 dní; tlačítko Trénink ukáže shrnutí pro rodiče: kolik a co trénoval, jakou náročnost zkoušel, co mu jde a co ne. Zasněžená louka, poklona poraženého bručouna, ohňostroj po dohrané sadě.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  hra pro děti 6–11 let: veselá, jasná, velká tlačítka
+   IDEA   souboj na louce: šašek proti bručounům, každé kouzlo je příklad
+   PICTURE aréna přes celou šířku: obloha, kopce, šašek vlevo, bručoun vpravo, letící kouzla
+   COLOUR zimní obloha, sníh, modré stíny, jedle, korálová #ff5a5f pro zásah, žlutá #ffc93c pro hvězdy; v noci tmavá obloha
+   TYPE   Baloo 2 pro nadpisy a čísla, Nunito pro text
+   LAYOUT nahoře název, Trénink, Jak hrát?, vzhled a NOVÁ HRA; pod tím aréna a řádek bručounů; dole nastavení + nejlepší výsledky, příklad + klávesnice; na mobilu pod sebou */
+:root{color-scheme:light dark;--bg:light-dark(#fff8e7,#0f1a2c);--ink:light-dark(#1d2330,#f2f4f8);--card:light-dark(#ffffff,#18263d);--line:light-dark(#e6dcc3,#2c3d5a);--sky1:light-dark(#a9d4f5,#12233f);--sky2:light-dark(#e9f4fd,#2f4a73);--mtn:light-dark(#c9def2,#3d5679);--hill:light-dark(#eef5fc,#93a9c6);--grass:light-dark(#ffffff,#b9c9de);--shade:light-dark(#d6e6f5,#7f95b3);--coral:#ff5a5f;--sun:#ffc93c;--blue:#2f7df6;--green:#22a35a;--muted:light-dark(#5b6476,#a9b3c6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+.top .themes{margin-left:auto}.top .themes+.endb{margin-left:0}.themes button{font-size:20px;line-height:1;padding:4px 10px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:8px max(16px,3vw) 24px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-bottom:8px}
+.top h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0}
+.endb{margin-left:auto}.top .listb{margin-left:0;border-color:var(--blue);color:var(--blue)}.top .listb:hover{background:var(--blue);color:#fff}
+.top .helpb{margin-left:auto;border-color:var(--green);color:var(--green)}.top .helpb:hover{background:var(--green);color:#fff}.top .helpb+.themes{margin-left:0}
+.hsg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:8px 0;text-align:center;font-size:12px;font-weight:700;color:var(--muted)}
+.hsg span{display:flex;flex-direction:column;align-items:center;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:4px 2px}
+.hsg b{font:800 24px/1.1 "Baloo 2",sans-serif;color:var(--ink)}
+@media(max-width:420px){.hsg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.setg{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px 12px;font-weight:800;font-size:15px;color:var(--muted)}
+.dgs{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.best{margin-top:10px;padding-top:10px;border-top:2px dashed var(--line)}
+.best h4{margin:0 0 4px;text-align:center;font:800 15px Nunito,sans-serif;color:var(--muted)}
+.best table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.best th{font-size:12px;color:var(--muted);font-weight:700;text-align:right;padding:2px 6px;border-bottom:2px solid var(--line);white-space:nowrap}
+.best td{text-align:right;padding:3px 6px;border-bottom:1px solid var(--line);white-space:nowrap;font-weight:700}
+.best th:nth-child(-n+2),.best td:nth-child(-n+2){text-align:left}
+.best .hv{color:var(--sun)}.best .ch{color:var(--coral)}
+.best tr.nw1 td{background:color-mix(in srgb,var(--green) 22%,transparent);color:var(--green)}.best tr.nw1 td.hv,.best tr.nw1 td.ch{color:var(--green)}
+.trn{margin-top:8px;padding-top:8px;border-top:2px solid var(--line);display:grid;gap:2px;font-size:14px;font-weight:700;color:var(--muted)}
+.trn span{display:flex;justify-content:space-between;gap:8px}.trn b{color:var(--ink);white-space:nowrap}
+.best p{margin:0;text-align:center;font-size:14px;color:var(--muted);font-weight:700}
+.help{text-align:left;margin:8px 0 4px;padding-left:1.3em;line-height:1.4}.help li{margin:6px 0}.help b{white-space:nowrap}
+.fw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+.mon.bow svg{transform-origin:50% 92%;animation:bow 1.5s ease-in-out}
+@keyframes bow{0%{transform:none}35%,65%{transform:rotate(-32deg) translateX(-6px)}100%{transform:none}}
+.top .trb{margin-left:0;border-color:#8a63d2;color:#8a63d2}.top .trb:hover{background:#8a63d2;color:#fff}
+.box.trep{text-align:left;max-width:min(760px,100%)}.trep h2{text-align:center}.trep h3{margin:16px 0 6px;font:800 17px Nunito,sans-serif}
+.trep .tper{text-align:center;margin:0 0 10px;color:var(--muted);font-weight:700}
+.verd{display:flex;gap:12px;align-items:center;border-radius:16px;padding:10px 14px;border:3px solid}
+.verd b{font:800 24px "Baloo 2",sans-serif;white-space:nowrap;color:#fff;border-radius:12px;padding:2px 14px}
+.verd.g{border-color:var(--green)}.verd.g b{background:var(--green)}.verd.y{border-color:#f08c00}.verd.y b{background:#f08c00}.verd.r{border-color:var(--coral)}.verd.r b{background:var(--coral)}
+.tbx{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tbx h3{margin-top:14px}.tbx ul{margin:0;padding-left:1.2em}.tbx li{margin:3px 0}
+.tmain{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:4px 14px 10px;margin-top:12px}.tmain h3{margin-top:8px}.tmain p{margin:6px 0}.tmain.sh{border-color:#8a63d2}
+.cal{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;height:130px;align-items:end;text-align:center}
+.cal div{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;font-weight:800}
+.cal i{width:70%;border-radius:6px 6px 2px 2px;background:var(--line)}.cal i.ok{background:var(--green)}.cal i.lo{background:#f08c00}
+.cal span{font-size:13px;order:-1}.cal small{font-size:11px;color:var(--muted);white-space:nowrap}.cal small.dn9{color:var(--ink)}
+.ttab{width:100%;border-collapse:collapse;font-size:14px}.ttab th{font-size:12px;color:var(--muted);text-align:right;padding:4px 6px;border-bottom:2px solid var(--line);white-space:nowrap}
+.ttab td{text-align:right;padding:4px 6px;border-bottom:1px solid var(--line);white-space:nowrap}.ttab th:first-child,.ttab td:first-child{text-align:left;font-weight:800}.ttab tr.zr td{color:var(--muted)}
+.tlv td.lv{text-align:left;font-weight:700}.tlv th:nth-child(2){text-align:left}
+.verd b.qn{display:inline;background:none;color:var(--coral);font:800 15px Nunito,sans-serif;padding:0}
+.trep .up{color:var(--green);font-weight:800}.trep .dn{color:var(--coral);font-weight:800}.trep .tz{font-size:13px;color:var(--muted);margin:4px 0}
+.box.trep>.btn{display:block;margin:16px auto 0}
+@media(max-width:600px){.tbx{grid-template-columns:1fr}.verd{flex-direction:column;align-items:flex-start}.ttab{font-size:12px}}
+.box.rbox{max-width:260px;padding:16px}
+.box.wide{max-width:min(1000px,100%);max-height:calc(100vh - 32px);overflow:auto}
+.seg{display:flex;gap:4px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:4px}
+.seg button{font:800 15px Nunito,sans-serif;border:0;border-radius:10px;padding:8px 12px;min-height:40px;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible,.btn:focus-visible,.key:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.endb{font:800 16px Nunito,sans-serif;min-height:48px;padding:0 18px;border-radius:14px;border:2px solid var(--coral);background:var(--card);color:var(--coral);cursor:pointer}
+.endb:hover{background:var(--coral);color:#fff}
+.endb:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.box .btn.red{background:var(--coral)}.box .btn.green{background:var(--green)}
+.ops button{font-family:"Baloo 2",sans-serif;font-size:22px;width:46px;padding:2px 0}
+.arena{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2) 70%);height:clamp(160px,min(36vw,31vh),360px);border:3px solid var(--line)}
+.arena svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.fighter{position:absolute;bottom:6%;width:clamp(80px,min(22%,15.5vh),200px)}
+.fighter svg{width:100%;height:auto;display:block;overflow:visible}
+.hero{left:6%}.mon{right:6%}
+.lg{transform-box:fill-box;transform-origin:50% 0}
+.wdrop{transform-box:view-box;transform-origin:86px 112px;animation:wdrop .7s ease-in forwards}
+@keyframes wdrop{to{transform:translate(-2px,30px) rotate(52deg)}}
+.arms{transform-box:view-box;transform-origin:58px 106px;animation:arms .5s .5s ease-out both}
+@keyframes arms{from{transform:scaleY(.2);opacity:0}}
+.noanim .wdrop,.noanim .arms{animation-duration:0s;animation-delay:0s}
+.legs .bd{transform:translateY(-16px)}
+.out .lg{animation:legout .45s ease-out both}.out .bd{animation:lift .45s ease-out both}
+@keyframes legout{from{transform:scaleY(.05)}}@keyframes lift{from{transform:translateY(0)}}
+.in .lg{animation:legin .4s ease-in both}.in .bd{animation:drop .4s ease-in both}
+@keyframes legin{to{transform:scaleY(.05)}}@keyframes drop{to{transform:translateY(0)}}
+.run .lg1{animation:step .22s ease-in-out infinite alternate}.run .lg2{animation:step .22s ease-in-out infinite alternate-reverse}
+@keyframes step{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
+.bar{position:absolute;top:12px;width:min(40%,300px);background:var(--card);border-radius:14px;padding:6px 10px 8px;border:2px solid var(--line)}
+.bar.l{left:12px}.bar.r{right:12px;text-align:right}
+.bar b{font:800 15px Nunito,sans-serif;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hp{height:12px;border-radius:8px;background:color-mix(in srgb,var(--ink) 14%,transparent);overflow:hidden;margin-top:4px}
+.hp i{display:block;height:100%;border-radius:8px;background:var(--green);transition:width .4s}
+.bar.r .hp i{background:var(--coral);margin-left:auto}
+.road{display:flex;gap:8px;justify-content:space-between;margin:8px 0}
+.road .stop{flex:1 1 0;justify-content:center;font-family:Nunito,sans-serif;color:var(--ink);cursor:pointer}
+.road .stop:hover{border-color:var(--blue)}.road .stop:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.stop .sg{font:800 20px "Baloo 2",sans-serif;line-height:1;min-width:1.1em;text-align:center}
+@media(max-width:700px){.road{flex-wrap:wrap}.road .stop{flex:1 1 30%}}
+.stop{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:30px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px}
+.stop .dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px}
+.stop.now{border-color:var(--ink)}
+.stop .st{color:var(--sun);letter-spacing:1px}
+.play{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px}
+.btn{border:0;border-radius:14px;min-height:48px;padding:8px 10px;font-size:18px;font-weight:800;color:#fff;cursor:pointer;line-height:1.1}
+.btn small{display:block;font:700 13px Nunito,sans-serif;opacity:.92}
+.btn[aria-pressed=true]{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--ink)}
+.s0{background:#f08c00}.s1{background:var(--blue)}.s2{background:var(--green)}
+.task{text-align:center;padding:2px 0 0;min-height:calc(min(40px,4.2vh)*3.85);display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.big.two{display:inline-grid;grid-template-columns:auto auto;text-align:right;font-variant-numeric:tabular-nums;row-gap:.1em}
+.big.two .tl{text-align:left}
+.big.two .rs{grid-column:1;justify-self:end}
+.big{font-size:1em;line-height:1.15;font-weight:800;line-height:1;letter-spacing:-.01em;white-space:nowrap}
+.ph{visibility:hidden;font-style:normal}
+.ans{display:inline-block;min-width:2.2ch;border-bottom:5px solid var(--blue);color:var(--blue)}
+.ans.ok{color:var(--green);border-color:var(--green)}.ans.no{color:var(--coral);border-color:var(--coral);text-decoration:line-through}
+.msg{min-height:2.6em;margin:calc(6px + 1.3em) 0 6px;line-height:1.3;font-weight:700;text-align:center}
+.msg.ok{color:var(--green)}.msg.bad{color:var(--coral)}
+.clock{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:15px;color:var(--muted)}
+.clock b{font:800 24px "Baloo 2",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sel{font:800 16px Nunito,sans-serif;min-height:44px;min-width:4.2em;padding:6px 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.pair{display:inline-flex;align-items:center;gap:8px}.sel:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.dnote{text-align:center;margin:-4px 0 10px;font-size:14px;font-weight:700;color:var(--muted)}
+.dnote:empty{display:none}.nw{white-space:nowrap}
+.arena{height:clamp(150px,min(36vw,27vh),360px)}.fighter{width:clamp(70px,min(22%,13vh),200px)}.key{min-height:clamp(34px,7.6vh,66px)}.road{margin:5px 0}.clock b{font-size:20px}
+.sets{margin-top:12px;padding-top:12px;border-top:2px dashed var(--line)}
+.lay button{min-height:38px;padding:6px 12px;font-size:14px}
+.col{display:inline-grid;grid-template-columns:auto auto;column-gap:.25em;font-size:1em;font-weight:800;line-height:1.08;text-align:right;font-variant-numeric:tabular-nums;font-family:"Baloo 2",sans-serif}
+.col .rule{grid-column:1/-1;height:5px;background:var(--ink);border-radius:3px;margin:4px 0}
+.col .ans{border:0;justify-self:end}
+.meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:14px;color:var(--muted);font-weight:700;margin-top:6px}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.key{min-height:clamp(34px,7.6vh,66px);font-size:clamp(22px,4.4vh,32px);line-height:1;padding:0;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:800;cursor:pointer}
+.key:active{transform:translateY(2px)}
+.key.go{background:var(--green);color:#fff;border-color:transparent}
+.key.del{font-size:22px}
+.key.nevim{grid-column:1/-1;font-size:clamp(18px,3.4vh,24px);background:var(--coral);color:#fff;border-color:transparent}
+.snow{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.snow i{position:absolute;top:-10px;aspect-ratio:1;border-radius:50%;background:#fff;opacity:.85;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(var(--x),380px)}}
+.say{position:absolute;z-index:4;background:#fff;color:#1d2330;font:800 22px "Baloo 2",sans-serif;padding:4px 14px;border-radius:18px;border:3px solid #1d2330;white-space:nowrap;transform:translate(-50%,-100%);pointer-events:none;animation:sayin 1.3s forwards}
+.say::after{content:"";position:absolute;left:50%;bottom:-11px;border:8px solid transparent;border-top-color:#1d2330;border-bottom:0;margin-left:-8px}
+@keyframes sayin{0%{opacity:0;transform:translate(-50%,-80%) scale(.6)}15%{opacity:1;transform:translate(-50%,-100%) scale(1.05)}25%{transform:translate(-50%,-100%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-112%)}}
+.intro{position:absolute;left:50%;top:22%;transform:translateX(-50%);width:min(46%,320px);display:none;flex-direction:column;gap:14px;z-index:4}
+.intro.on{display:flex}
+.talk{position:relative;background:#fff;color:#1d2330;border:3px solid #1d2330;border-radius:20px;padding:8px 14px;font:800 clamp(17px,2.6vw,24px)/1.15 "Baloo 2",sans-serif;text-align:center}
+.talk::after{content:"";position:absolute;bottom:10px;border:10px solid transparent}
+.th{align-self:flex-start}.th::after{left:-20px;border-right-color:#1d2330}
+.tm{align-self:flex-end;padding:6px}.tm::after{right:-20px;border-left-color:#1d2330}
+.yes{font:800 clamp(20px,3vw,28px) "Baloo 2",sans-serif;background:var(--green);color:#fff;border:0;border-radius:14px;min-height:48px;padding:2px 22px;cursor:pointer;animation:nod 1.4s ease-in-out infinite}
+.yes:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@keyframes nod{50%{transform:scale(1.08)}}
+.wait{display:block;padding:14px 0;font:800 clamp(18px,2.2vw,22px)/1.3 "Baloo 2",sans-serif;color:var(--muted);white-space:normal}
+.ice.fall{animation:icefall .8s ease-in forwards}
+@keyframes icefall{to{transform:translateY(80px);opacity:0}}
+.ball{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 30%,#e4f1ff 60%,#b8d2ee);box-shadow:0 4px 8px rgba(0,0,0,.18);pointer-events:none;z-index:3}
+.flake{position:absolute;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #cfe2f5;pointer-events:none;z-index:3;transform:translate(-50%,-50%)}
+.shake{animation:shk .45s}
+@keyframes shk{20%{transform:translateX(-10px) rotate(-4deg)}50%{transform:translateX(9px) rotate(3deg)}80%{transform:translateX(-5px)}}
+.pop{position:absolute;font:800 30px "Baloo 2",sans-serif;color:var(--coral);paint-order:stroke;-webkit-text-stroke:5px #fff;top:30%;animation:up .9s forwards;pointer-events:none}
+.pop.g{color:var(--green)}
+@keyframes up{to{transform:translateY(-40px);opacity:0}}
+.modal{position:fixed;inset:0;background:color-mix(in srgb,#000 45%,transparent);display:none;place-items:center;padding:16px;z-index:5}
+.modal.on{display:grid}
+.box{background:var(--card);border-radius:24px;padding:24px;max-width:440px;width:100%;text-align:center;border:3px solid var(--line)}
+.box h2{font-size:36px;line-height:1.05;margin:0 0 8px}
+.box .st{font-size:40px;color:var(--sun);letter-spacing:4px}
+.box table{margin:12px auto;border-collapse:collapse;font-size:15px}
+.box td{padding:4px 10px;text-align:right}.box td:first-child{text-align:left}
+.box .btn{background:var(--blue);margin:6px 4px 0;padding:8px 18px}
+.note{font-size:13px;color:var(--muted);text-align:center;margin-top:18px}
+@media(prefers-reduced-motion:reduce){.yes,.shake,.pop,.say{animation:none}.snow{display:none}.hp i{transition:none}}
+@media(max-width:760px){.play{grid-template-columns:minmax(0,1fr)}.play .panel:last-child{order:-1}.bar{width:46%}.bar b{font-size:13px}}
+@media(max-width:420px){.seg button{padding:8px 9px;font-size:14px}.ops button{width:40px}.key{min-height:52px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Kouzelné počty</h1>
+    <button class="endb listb trb" id="trb">Trénink</button>
+    <button class="endb listb helpb" id="helpb">Jak hrát?</button>
+    <div class="seg themes" id="theme" role="group" aria-label="Vzhled"><button data-t="light" aria-label="Světlý režim" title="Světlý režim">☀️</button><button data-t="dark" aria-label="Tmavý režim" title="Tmavý režim">🌙</button></div>
+    <button class="endb" id="endb">NOVÁ HRA</button>
+  </div>
+
+  <div class="arena" id="arena">
+    <svg class="bg" viewBox="0 0 800 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <circle cx="660" cy="66" r="34" fill="#fff4c9" opacity=".85"/>
+      <path d="M0 230 L90 150 L150 195 L240 120 L330 205 L420 140 L520 210 L610 130 L700 190 L800 150 V360 H0Z" fill="var(--mtn)"/>
+      <path d="M216 141 L240 120 L264 142 L252 138 L240 148 L228 138Z M397 160 L420 140 L443 160 L431 157 L420 166 L409 157Z M587 150 L610 130 L633 150 L621 147 L610 156 L599 147Z" fill="#fff"/>
+      <path d="M0 255 Q140 195 290 245 T600 232 T800 222 V360 H0Z" fill="var(--hill)"/>
+      <g id="trees"></g>
+      <path d="M0 290 Q200 254 400 286 T800 276 V360 H0Z" fill="var(--grass)"/>
+      <path d="M0 312 Q220 296 420 318 T800 306 V360 H0Z" fill="var(--shade)" opacity=".55"/>
+      <g id="flowers"></g>
+    </svg>
+    <div class="snow" id="snow" aria-hidden="true"></div>
+    <div class="bar l"><b id="heroName">Šašek</b><div class="hp"><i id="heroHp"></i></div></div>
+    <div class="bar r"><b id="monName">Bručoun</b><div class="hp"><i id="monHp"></i></div></div>
+    <div class="fighter hero" id="hero"></div>
+    <div class="fighter mon" id="mon"></div>
+    <div class="intro" id="intro">
+      <div class="talk th" id="introQ">Dáme koulovačku?</div>
+      <div class="talk tm"><button class="yes" id="yes">Ano!</button></div>
+    </div>
+  </div>
+
+  <div class="road" id="road" aria-label="Cesta přes louku"></div>
+
+  <div class="play">
+    <div class="panel">
+      <div class="clock"><span>Tento příklad <b id="tq">0 s</b></span><span>Souboj <b id="tf">0:00</b></span></div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+            <div class="meta"><span id="streak"></span></div>
+      <div class="sets">
+      <div class="setg">
+        <span class="pair"><label for="lay">Příklad</label><select class="sel" id="lay"><option value="v">Pod sebou</option><option value="h">Vedle sebe</option></select></span>
+        <div class="dgs">
+          <span class="pair"><label for="d1">Číslic prvního čísla</label><select class="sel" id="d1"></select></span>
+          <span class="pair"><label for="d2">Číslic druhého čísla</label><select class="sel" id="d2"></select></span>
+        </div>
+      </div>
+      <div class="best" id="best"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="task" id="task" aria-live="polite"></div>
+      <div class="pad" id="pad"></div>
+    </div>
+  </div>
+  <p class="note">Stačí napsat výsledek, hra ho zkontroluje sama. Na klávesnici: číslice, Backspace, Esc smaže vše. Postup se ukládá v tomto prohlížeči.</p>
+</div>
+
+<div class="modal" id="modal"><div class="box" id="box"></div></div>
+
+<script>
+{
+const MONS=[
+  {n:'Mlhoš',c:'#6f7f9e',hp:15,f:'fog',o:['+'],s:'+',t:'sčítání'},
+  {n:'Kapalín',c:'#3aa0e8',hp:15,f:'drop',o:['-'],s:'−',t:'odčítání'},
+  {n:'Bublinec',c:'#e86fb0',hp:15,f:'bub',o:['+','-'],s:'±',t:'sčítání a odčítání'},
+  {n:'Trnatka',c:'#2e9e6e',hp:15,f:'spike',o:['*'],s:'×',t:'násobení'},
+  {n:'Půlík',c:'#8a63d2',hp:15,f:'half',o:['/'],s:':',t:'dělení'},
+  {n:'Šutrák',c:'#9c7a5b',hp:15,f:'rock',o:['+','-','*'],s:'?',t:'překvapení: sčítání, odčítání i násobení'}
+];
+const HERO_HP=5;
+const $=id=>document.getElementById(id);
+let S;
+
+const MEM={},SYNC=['kp-lay','kp-d1','kp-d2','kp-theme','kp-log','kp-train','kp-sets'];let CREF=null,cT,touched=false;const PREFK=['kp-lay','kp-d1','kp-d2'];
+const ST={get(k){try{const v=localStorage.getItem(k);if(v!=null)return v}catch(e){}return k in MEM?MEM[k]:null},
+  set(k,v){v=String(v);MEM[k]=v;try{localStorage.setItem(k,v)}catch(e){}if(CREF&&SYNC.includes(k))cloudSave()}};
+function cloudSave(){clearTimeout(cT);cT=setTimeout(()=>{const d={};SYNC.forEach(k=>{const v=ST.get(k);if(v!=null)d[k]=v});CREF.set(d).catch(()=>{})},500)}
+async function cloudInit(){try{
+  const db=await window.claude?.use?.('db'),user=await window.claude?.use?.('user');if(!db||!user)return;
+  const id=await user.id();if(!id)return;
+  const ref=db.collection('data/users/'+id).doc('kp');
+  const snap=await Promise.race([ref.get(),new Promise((_,no)=>setTimeout(()=>no('cas'),10000))]);
+  if(snap.exists){const d=snap.data()||{};SYNC.forEach(k=>{if(typeof d[k]==='string'&&!(touched&&PREFK.includes(k))){MEM[k]=d[k];try{localStorage.setItem(k,d[k])}catch(e){}}});
+    CREF=ref;
+    try{const th=ST.get('kp-theme');if(th==='light'||th==='dark'){document.documentElement.dataset.theme=th;showTheme()}}catch(e){}
+    if(touched)cloudSave();
+    else if(S&&!S.started&&!busy){const p=pref();S.lay=p.lay;S.d1=p.d1;S.d2=p.d2;newQ();render();save()}
+  }else{CREF=ref;if(!(snap.metadata&&snap.metadata.fromCache))cloudSave()}
+}catch(e){}}
+const dg=k=>{const v=+ST.get(k);return v>=1&&v<=9?Math.floor(v):1};
+const pref=()=>{try{const l=ST.get('kp-lay');return{lay:l==='v'?'v':'h',d1:dg('kp-d1'),d2:dg('kp-d2')}}catch(e){return{lay:'h',d1:1,d2:1}}};
+const savePref=()=>{try{ST.set('kp-lay',S.lay);ST.set('kp-d1',S.d1);ST.set('kp-d2',S.d2)}catch(e){}};
+const fresh=()=>({...pref(),...(S?{lay:S.lay,d1:S.d1,d2:S.d2}:{}),v:4,started:false,m:S&&MONS[S.m]?S.m:0,mhp:MONS[S&&MONS[S.m]?S.m:0].hp,hhp:HERO_HP,streak:0,stars:S&&Array.isArray(S.stars)?S.stars:[],q:null,ans:'',rec:{q:0,ok1:0,fix:0,nev:0,err:0},logged:false,heroSad:false,monSad:false,iceHero:[],iceMon:[],qt:0,ft:0,tt:0,stats:{'+':[0,0,0],'-':[0,0,0],'*':[0,0,0],'/':[0,0,0]}});
+
+const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+const R10=n=>r(10**(n-1),10**n-1);
+const digs=x=>String(x).split('').reverse().map(Number);
+function gen(){
+  const op=pick(MONS[S.m].o),d1=S.d1||1,d2=Math.min(S.d2||1,d1,op==='*'&&MONS[S.m].f==='rock'?2:9);
+  let a=R10(d1),b=R10(d2);
+  if(op==='/'){b=Math.max(2,b);const lo=Math.max(1,Math.ceil(10**(d1-1)/b)),hi=Math.floor((10**d1-1)/b);const c=hi>=lo?r(lo,hi):r(1,9);return{a:b*c,b,op,res:String(c)}}
+  if(op==='-'&&b>a)[a,b]=[b,a];
+  const res=op==='*'?String(BigInt(a)*BigInt(b)):String(op==='+'?a+b:a-b);
+  return{a,b,op,res};
+}
+const sym={'+':'+','-':'−','*':'×','/':':'};
+const isDiv=()=>MONS[S.m].o.includes('/');
+const layNow=()=>isDiv()?'h':S.lay;
+const eyes=(n,c)=>{const xs=n===1?[60]:n===2?[46,74]:[40,60,80];return xs.map((x,i)=>`<circle cx="${x}" cy="${n===3&&i===1?62:70}" r="11" fill="#fff"/><circle cx="${x-2}" cy="${n===3&&i===1?64:72}" r="5.5" fill="#1d2330"/><circle cx="${x-4}" cy="${n===3&&i===1?61:69}" r="2" fill="#fff"/>`).join('')};
+function iceSVG(list){if(!Array.isArray(list)||!list.length)return'';const drip=(x,y,l)=>'<path d="M'+(x-2.6)+' '+y+' Q'+(x-1.2)+' '+(y+l*.7)+' '+x+' '+(y+l)+' Q'+(x+1.2)+' '+(y+l*.7)+' '+(x+2.6)+' '+y+'Z" fill="#e3f4ff" stroke="#86bde8" stroke-width="1"/><path d="M'+(x-.9)+' '+(y+1.5)+' L'+(x-.4)+' '+(y+l*.55)+'" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/>';return'<g class="ice">'+list.map(([x,y,len,rot])=>{const v=Math.abs(rot)%3,L=len*.75,w=v===1?9:8;const ds=[[x-w*.55,L*.55],[x,L*.9],[x+w*.55,L*.4]];if(v===2)ds.pop();return'<g>'+ds.map(([dx,dl])=>drip(dx,y+2,dl)).join('')+'<path d="M'+(x-w)+' '+(y+2)+' Q'+(x-w-2)+' '+(y-4)+' '+(x-w*.4)+' '+(y-5)+' Q'+x+' '+(y-8)+' '+(x+w*.5)+' '+(y-5)+' Q'+(x+w+2)+' '+(y-4)+' '+(x+w)+' '+(y+2)+' Q'+x+' '+(y+5)+' '+(x-w)+' '+(y+2)+'Z" fill="#fbfdff" stroke="#9cc8ee" stroke-width="1.2"/><circle cx="'+(x-w*.3)+'" cy="'+(y-3)+'" r="1.6" fill="#fff"/></g>'}).join('')+'</g>'}
+function spotMon(){for(let t=0;t<60;t++){const x=r(22,98),y=r(48,116);const dx=(x-60)/44,dy=(y-86)/40;if(dx*dx+dy*dy>1)continue;if(y>54&&y<84&&x>30&&x<90)continue;if(y>88&&y<108&&x>40&&x<80)continue;return[x,y,r(13,22),r(-30,30)]}return[r(24,96),r(108,114),r(13,20),r(-20,20)]}
+function spotHero(){if(Math.random()<.4){const h=pick([[22,42],[34,50],[58,26],[58,42],[90,48],[78,54]]);return[h[0]+r(-3,3),h[1]+r(-3,3),r(10,16),r(-30,30)]}return[r(36,82),r(98,132),r(12,20),r(-25,25)]}
+function monSVG(m,sad,legs){
+  const c=m.c, sh=`color-mix(in srgb,${c} 70%,#000)`;
+  let extra='',body=`<path d="M14 120 Q10 50 60 40 Q110 50 106 120 Q60 132 14 120Z" fill="${c}"/>`,ne=2;
+  if(m.f==='fog'){body=`<path d="M10 120 Q2 96 18 86 Q12 56 40 52 Q52 30 76 44 Q104 44 102 74 Q120 90 108 120 Q60 130 10 120Z" fill="${c}"/>`}
+  if(m.f==='drop'){body=`<path d="M60 14 Q104 74 104 96 Q104 128 60 128 Q16 128 16 96 Q16 74 60 14Z" fill="${c}"/>`;ne=1}
+  if(m.f==='spike'){extra=[20,38,56,74,92].map(x=>`<path d="M${x} 60 L${x+8} 34 L${x+16} 58Z" fill="${sh}"/>`).join('')}
+  if(m.f==='bub'){extra=`<circle cx="100" cy="34" r="9" fill="none" stroke="${c}" stroke-width="3"/><circle cx="112" cy="16" r="5" fill="none" stroke="${c}" stroke-width="3"/><circle cx="18" cy="40" r="6" fill="none" stroke="${c}" stroke-width="3"/>`}
+  if(m.f==='rock'){body=`<path d="M12 122 L18 66 L44 40 L84 42 L106 72 L108 122Z" fill="${c}"/><path d="M30 100 L44 92 M80 98 L92 106" stroke="${sh}" stroke-width="4"/>`}
+  if(m.f==='half'){body=`<path d="M14 120 Q10 50 57 40 L57 128 Q32 128 14 120Z" fill="${c}"/><path d="M63 40 Q110 50 106 120 Q88 128 63 128Z" fill="${c}"/>`;extra=`<circle cx="60" cy="12" r="4.5" fill="${sh}"/><rect x="48" y="20" width="24" height="5" rx="2.5" fill="${sh}"/><circle cx="60" cy="33" r="4.5" fill="${sh}"/>`}
+  if(m.f==='boss'){ne=3;extra=`<path d="M34 48 L38 22 L50 36 L60 16 L70 36 L82 22 L86 48Z" fill="#ffc93c" stroke="#c8941a" stroke-width="2"/>`}
+  return `<svg viewBox="0 0 120 140" role="img" aria-label="${m.n}"${legs?' class="legs"':''}><ellipse cx="60" cy="132" rx="46" ry="7" fill="#000" opacity=".18"/>${legs?`<g class="lg lg1"><path d="M44 104 V130" stroke="${sh}" stroke-width="7" stroke-linecap="round"/><ellipse cx="50" cy="132" rx="11" ry="6" fill="${sh}"/></g><g class="lg lg2"><path d="M76 104 V130" stroke="${sh}" stroke-width="7" stroke-linecap="round"/><ellipse cx="82" cy="132" rx="11" ry="6" fill="${sh}"/></g>`:''}<g class="bd">${extra}${body}<path d="M30 112 Q60 124 90 112 Q86 126 60 128 Q34 126 30 112Z" fill="#000" opacity=".12"/><ellipse cx="44" cy="58" rx="12" ry="6" fill="#fff" opacity=".3" transform="rotate(-25 44 58)"/>${eyes(ne)}<path d="${sad?'M46 104 Q60 92 74 104':'M44 96 Q60 112 76 96'}" stroke="#1d2330" stroke-width="4" fill="none" stroke-linecap="round"/><path d="${sad?'M36 54 L52 48 M84 54 L68 48':'M36 52 Q44 46 52 50 M84 52 Q76 46 68 50'}" stroke="#1d2330" stroke-width="4" fill="none" stroke-linecap="round"/>${sad?'':'<ellipse cx="38" cy="92" rx="7" ry="4" fill="#ff8fb1" opacity=".55"/><ellipse cx="82" cy="92" rx="7" ry="4" fill="#ff8fb1" opacity=".55"/>'}${iceSVG(S.iceMon)}</g></svg>`;
+}
+const heroSVG=(sad,give)=>{const stick=`<path d="M86 112 L106 84" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><circle cx="108" cy="80" r="6.5" fill="#ffd9b8"/><path d="M101 77 Q108 64 115 77Z" fill="#e8453c"/><circle cx="108" cy="66" r="2.6" fill="#ffc93c"/>`;return `<svg viewBox="0 0 120 150" role="img" aria-label="Šašek"><ellipse cx="58" cy="144" rx="40" ry="6" fill="#000" opacity=".18"/><path d="M26 142 Q30 92 58 86 L58 142Z" fill="#e8453c"/><path d="M58 86 Q86 92 90 142 L58 142Z" fill="#ffc93c"/><circle cx="58" cy="108" r="3.5" fill="#7a4fd6"/><circle cx="58" cy="121" r="3.5" fill="#7a4fd6"/><circle cx="58" cy="134" r="3.5" fill="#7a4fd6"/><path d="M32 90 L38 101 L45 91 L51 102 L58 92 L65 102 L71 91 L78 101 L84 90 Q58 82 32 90Z" fill="#fff" stroke="#1d2330" stroke-width="1.5" stroke-linejoin="round"/><circle cx="58" cy="72" r="22" fill="#ffd9b8"/><circle cx="50" cy="72" r="3.5" fill="#1d2330"/><circle cx="66" cy="72" r="3.5" fill="#1d2330"/><circle cx="58" cy="78" r="4" fill="#e8453c"/><path d="${sad?'M50 89 Q58 82 66 89':'M48 83 Q58 93 68 83'}" stroke="#1d2330" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="44" cy="80" r="4" fill="#ff8a8a" opacity=".6"/><circle cx="72" cy="80" r="4" fill="#ff8a8a" opacity=".6"/><path d="M38 58 C32 40 20 32 9 41 C21 39 31 47 47 55Z" fill="#e8453c"/><path d="M70 55 C85 46 99 38 110 46 C98 46 88 51 80 58Z" fill="#e8453c"/><path d="M45 55 C46 32 55 16 60 9 C64 26 67 40 71 55Z" fill="#ffc93c"/><path d="M34 60 Q58 48 82 60 Q58 67 34 60Z" fill="#7a4fd6"/><circle cx="9" cy="43" r="5" fill="#ffc93c" stroke="#c8941a" stroke-width="1.5"/><circle cx="60" cy="8" r="5" fill="#e8453c" stroke="#a52a22" stroke-width="1.5"/><circle cx="110" cy="47" r="5" fill="#ffc93c" stroke="#c8941a" stroke-width="1.5"/>${give?`<g class="wdrop">${stick}</g>${iceSVG(S.iceHero)}<g class="arms"><path d="M38 106 Q28 86 24 62" stroke="#e8453c" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="23" cy="55" r="8" fill="#ffd9b8"/><path d="M78 106 Q88 86 92 62" stroke="#ffc93c" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="93" cy="55" r="8" fill="#ffd9b8"/></g>`:`${stick}<circle cx="86" cy="112" r="8" fill="#ffd9b8"/>${iceSVG(S.iceHero)}`}</svg>`};
+
+function flowers(){let s=7,g='',t='';const rnd=()=>(s=s*16807%2147483647)/2147483647;
+  for(let i=0;i<22;i++){const x=rnd()*800,y=296+rnd()*58;g+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(1.5+rnd()*2).toFixed(1)}" fill="#9cc8ee" opacity=".7"/>`}
+  [[40,262,1],[95,258,.8],[330,252,.9],[380,256,.7],[470,250,1.1],[560,246,.8],[730,244,1],[770,250,.7]].forEach(([x,y,k])=>{t+=`<g transform="translate(${x} ${y}) scale(${k})"><rect x="-4" y="0" width="8" height="12" fill="#7a5536"/><path d="M-26 2 L0 -26 L26 2Z M-21 -14 L0 -42 L21 -14Z M-15 -30 L0 -56 L15 -30Z" fill="#2c6e55"/><path d="M-26 2 Q-13 -4 0 2 Q13 -4 26 2 L20 -4 L0 -22 L-20 -4Z M-21 -14 Q-10 -20 0 -15 Q10 -20 21 -14 L0 -38Z M-15 -30 Q0 -36 15 -30 L0 -56Z" fill="#fff" opacity=".92"/></g>`});
+  $('flowers').innerHTML=g;$('trees').innerHTML=t;
+  $('snow').innerHTML=Array.from({length:34},()=>`<i style="left:${(rnd()*100).toFixed(1)}%;width:${(3+rnd()*5).toFixed(0)}px;animation-duration:${(6+rnd()*8).toFixed(1)}s;animation-delay:-${(rnd()*14).toFixed(1)}s;--x:${(rnd()*40-20).toFixed(0)}px"></i>`).join('')}
+
+function newQ(){S.q=gen();S.ans='';S.red=false;S.miss=false;S.qt=0;S.idle=0;S.idleMsg=false;clock()}
+const mmss=ms=>{const t=Math.floor(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const secs=ms=>(ms/1000).toFixed(ms<10000?1:0).replace('.',',')+' s';
+function clock(){$('tq').textContent=Math.floor(S.qt/1000)+' s';$('tf').textContent=mmss(S.ft)}
+
+function render(){
+  const m=MONS[S.m];
+  $('monName').textContent=`${m.n} · ${S.mhp}/${m.hp}`;
+  $('heroName').textContent=`Šašek · ${S.hhp}/${HERO_HP}`;
+  $('monHp').style.width=(S.mhp/m.hp*100)+'%';
+  $('heroHp').style.width=(S.hhp/HERO_HP*100)+'%';
+  if(!$('mon').dataset.anim){$('mon').innerHTML=monSVG(m,S.monSad);$('mon').style.visibility=S.gone?'hidden':''}$('hero').innerHTML=heroSVG(S.heroSad,S.over);$('hero').classList.toggle('noanim',!!S.overReady);
+  $('intro').classList.toggle('on',!S.started&&(!S.over||!!S.overReady));$('introQ').innerHTML=S.over?'Vzdávám se.<br>Nová hra?':'Dáme koulovačku?';
+  if(S.d2>S.d1)S.d2=S.d1;
+  $('d1').value=S.d1;[...$('d2').options].forEach(o=>o.disabled=+o.value>S.d1);$('d2').value=S.d2;
+  const LY=layNow(),dv=isDiv();
+  $('lay').value=LY;$('lay').disabled=dv;$('lay').title=dv?'U dělení se píše jen vedle sebe.':'';document.body.classList.toggle('vlay',LY==='v');
+  const fit=(()=>{const w=$('task').clientWidth||300,q=S.q,k=.6,l1=(fmt(q.a)+' '+q.op+' '+fmt(q.b)+' =').length,l2=fmt(q.res).length;
+    if(LY==='v'){const len=Math.max(fmt(q.a).length,fmt(q.b).length,l2)+2;return{px:Math.round(Math.min(40,innerHeight*.042,Math.max(16,w/(len*k))))}}
+    const one=w/((l1+1+l2)*k);if(one>=30)return{px:Math.round(Math.min(44,one))};
+    const tail=(' '+q.op+' '+fmt(q.b)+' =').length,wide=Math.max(fmt(q.a).length,l2)+tail;
+    return{two:true,px:Math.round(Math.min(32,innerHeight*.035,Math.max(16,w/(wide*k))))}})();
+  const an=(()=>{const L=String(S.q.res).length,t=S.ans.slice(0,L);let o='';for(let i=0;i<L;i++){o+=i<t.length?t[i]:'<i class="ph">0</i>';const k=L-1-i;if(k>0&&k%3===0)o+=' '}return`<span class="ans${S.red?' no':''}">${o}</span>`})();
+  $('task').innerHTML=S.started?(LY==='v'?`<div class="col" aria-label="${S.q.a} ${sym[S.q.op]} ${S.q.b}"><span></span><span>${fmt(S.q.a)}</span><span>${sym[S.q.op]}</span><span>${fmt(S.q.b)}</span><span class="rule"></span><span></span>${an}</div>`:`${fit.two?`<div class="big two"><span class="n1">${fmt(S.q.a)}</span><span class="tl">&nbsp;${sym[S.q.op]} ${fmt(S.q.b)} =</span><span class="rs">${an}</span></div>`:`<div class="big">${fmt(S.q.a)} ${sym[S.q.op]} ${fmt(S.q.b)} = ${an}</div>`}`):'<span class="wait">Příklad se ukáže po začátku koulovačky.</span>';
+  $('task').style.fontSize=S.started?fit.px+'px':'';
+  $('streak').textContent=S.streak>=2?`Série ${S.streak} v řadě`:'';
+  best();
+  $('road').innerHTML=MONS.map((x,i)=>`<button type="button" class="stop${i===S.m?' now':''}" data-i="${i}" aria-pressed="${i===S.m}" title="Koulovat s bručounem ${x.n} (${x.t})"><span class="dot" style="background:${x.c}">${i+1}</span>${x.n}<span class="sg" aria-label="${x.t}">${x.s}</span><span class="st">${S.stars[i]?S.stars[i]+'★':''}</span></button>`).join('');
+}
+function save(){try{ST.set('kp-state',JSON.stringify(S))}catch(e){}}
+
+function say(id){const A=$('arena'),[x,y]=pt($(id),id==='hero'?.95:.1,.18),b=document.createElement('div');b.className='say';b.textContent=pick(['Bŕŕŕ!','Bŕŕŕŕ!','Bŕŕŕ, zima!','Bŕŕŕŕŕ!']);b.style.left=Math.max(70,Math.min(A.clientWidth-70,x))+'px';b.style.top=Math.max(48,y)+'px';A.appendChild(b);setTimeout(()=>b.remove(),1300)}
+function pop(txt,side,good){const p=document.createElement('div');p.className='pop'+(good?' g':'');p.textContent=txt;p.style[side]='16%';$('arena').appendChild(p);setTimeout(()=>p.remove(),950)}
+function shake(id){const el=$(id);el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function pt(el,fx,fy){const a=$('arena').getBoundingClientRect(),r=el.getBoundingClientRect();return[r.left-a.left+r.width*fx,r.top-a.top+r.height*fy]}
+function splash(x,y){
+  const A=$('arena');
+  for(let i=0;i<10;i++){const d=document.createElement('i');d.className='flake';d.style.left=x+'px';d.style.top=y+'px';A.appendChild(d);
+    const ang=i/10*Math.PI*2,dist=26+Math.random()*30;
+    if(RM){setTimeout(()=>d.remove(),300);continue}
+    d.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(ang)*dist}px),calc(-50% + ${Math.sin(ang)*dist+14}px)) scale(.4)`,opacity:0}],{duration:520,easing:'ease-out'}).onfinish=()=>d.remove()}
+}
+function throwBall(back,size,delay,spot){
+  return new Promise(res=>{
+    const A=$('arena'),b=document.createElement('div');b.className='ball';b.style.width=b.style.height=size+'px';
+    const [x0,y0]=back?pt($('mon'),.15,.45):pt($('hero'),.93,.52);
+    const [x1,y1]=spot?pt($(back?'hero':'mon'),spot[0]/120,spot[1]/(back?150:140)):back?pt($('hero'),.5,.42):pt($('mon'),.5,.55);
+    b.style.left=(x0-size/2)+'px';b.style.top=(y0-size/2)+'px';
+    if(RM){setTimeout(()=>{splash(x1,y1);res()},delay+150);return}
+    // každá koule letí trochu jinak: výška oblouku, rychlost, velikost i točení jsou náhodné
+    const sz=Math.round(size*(.75+Math.random()*.5));b.style.width=b.style.height=sz+'px';
+    const ox=(Math.random()-.5)*16,oy=(Math.random()-.5)*20;b.style.left=(x0-sz/2+ox)+'px';b.style.top=(y0-sz/2+oy)+'px';
+    const dx=x1-x0-ox,dy=y1-y0-oy,h=Math.min(110,A.clientHeight*.32)*(.35+Math.random()*1.1),N=16,k=[],rot=(Math.random()<.5?-1:1)*(300+Math.random()*500),wob=(Math.random()-.5)*30;
+    for(let i=0;i<=N;i++){const t=i/N;k.push({transform:`translate(${dx*t}px,${dy*t-4*h*t*(1-t)+wob*Math.sin(t*Math.PI*2)*t*(1-t)}px) rotate(${t*rot}deg)`})}
+    setTimeout(()=>{A.appendChild(b);b.animate(k,{duration:550+Math.random()*350,easing:'linear'}).onfinish=()=>{b.remove();splash(x1,y1);res()}},delay);
+  });
+}
+
+const fmt=x=>String(x).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');
+const fmtAll=t=>t.replace(/\d{4,}/g,fmt);
+function msg(t,cls){const m=$('msg');m.textContent=fmtAll(t);m.className='msg '+(cls||'')}
+const zivot=n=>n===1?'život':n<5?'životy':'životů';
+
+let busy=false;
+function submit(gu){
+  if(busy||(!gu&&S.ans===''))return;
+  busy=true;
+  const q=S.q,good=!gu&&S.ans.replace(/^0+(?=\d)/,'')===String(q.res);
+  const R=S.rec||(S.rec={q:0,ok1:0,fix:0,nev:0,err:0});
+  if(gu){R.q++;R.nev++}else if(good){R.q++;if(S.miss)R.fix++;else R.ok1++}else{R.err++;S.miss=true}
+  if(gu){S.ans=String(q.res);S.red=false;render()}
+  else $('task').querySelector('.ans').classList.add(good?'ok':'no');
+  let anim,after;
+  if(good){
+    S.streak++;S.mhp=Math.max(0,S.mhp-1);
+    const spot=spotMon();anim=throwBall(false,32,0,spot);
+    after=()=>{S.monSad=true;S.heroSad=false;S.iceMon=[...(Array.isArray(S.iceMon)?S.iceMon:[]),spot];shake('mon');say('mon');pop('−1','right')};
+    msg('');
+  }else{
+    S.streak=0;
+    if(gu){S.hhp--;S.mhp=Math.max(0,S.mhp-1)}
+    const spot=spotHero();anim=throwBall(true,28,0,spot);after=()=>{S.heroSad=true;S.monSad=false;S.iceHero=[...(Array.isArray(S.iceHero)?S.iceHero:[]),spot];shake('hero');say('hero');if(gu)pop('−1','left')};
+    if(gu)msg(`Nevadí. Správně je ${q.a} ${sym[q.op]} ${q.b} = ${q.res}. ${MONS[S.m].n} hází kouli zpátky.`,'bad');
+    else{S.red=true;msg(`Tentokrát ne. ${MONS[S.m].n} hází kouli zpátky. Oprav výsledek.`,'bad')}
+  }
+  save();
+  anim.then(()=>{
+    after();if(!S.red)newQ();render();save();
+    if(S.mhp<=0){busy=true;setTimeout(()=>{document.querySelectorAll('#hero .ice').forEach(g=>g.classList.add('fall'));runAway();setTimeout(()=>{S.iceHero=[];if(!$('mon').dataset.anim)render();else $('hero').innerHTML=heroSVG(S.heroSad)},RM?50:850)},450)}
+    else if(S.hhp<=0)setTimeout(()=>{busy=false;lose()},650);
+    else busy=false;
+  });
+}
+
+function modal(html,wide){$('box').className='box'+(wide?' wide':'');$('box').innerHTML=html;$('modal').classList.add('on');const b=$('box').querySelector('button');b&&b.focus()}
+function walk(out,done){
+  const el=$('mon'),m=MONS[S.m],wait=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
+  el.dataset.anim='1';el.style.visibility='';el.innerHTML=monSVG(m,out?S.monSad:false,true);
+  const hop=[0,-10,0,-10,0,-10,0],k=hop.map((y,i)=>{const p=out?i/6:1-i/6;return{transform:`translateX(calc((100% + 10vw)*${p})) translateY(${y}px)`}});
+  const go=()=>new Promise(r=>{el.classList.add('run');if(RM){r();return}el.animate(k,{duration:out?1400:1400,easing:out?'ease-in':'ease-out',fill:'forwards'}).onfinish=r});
+  (async()=>{
+    if(out){el.classList.add('out');await wait(500);el.classList.remove('out');await go();el.classList.remove('run');S.gone=true;el.style.visibility='hidden'}
+    else{await go();el.classList.remove('run');el.classList.add('in');await wait(420);el.classList.remove('in')}
+    el.getAnimations().forEach(x=>x.cancel());delete el.dataset.anim;el.innerHTML=monSVG(m,S.monSad);done&&done()
+  })();
+}
+function runAway(){busy=true;const el=$('mon');msg(`${MONS[S.m].n} se ti klaní.`,'ok');
+  // poražený bručoun se nejdřív ukloní šaškovi, pak odejde
+  el.dataset.anim='1';el.classList.add('bow');setTimeout(()=>{el.classList.remove('bow');walk(true,()=>{S.iceMon=[];save();busy=false;msg(`${MONS[S.m].n} odešel!`,'ok');win()})},RM?0:1500)}
+const chyb=n=>n+' '+(n===1?'chyba':n>=2&&n<=4?'chyby':'chyb');
+function newFight(){S.rec={q:0,ok1:0,fix:0,nev:0,err:0};S.logged=false;S.cfg={m:S.m,lay:layNow(),d1:S.d1,d2:S.d2}}
+// ohňostroj: malý po dohrané sadě, velký při zařazení mezi 5 nejlepších
+function fireworks(big){
+  if(RM)return;
+  const cv=document.createElement('canvas');cv.className='fw';document.body.appendChild(cv);
+  const dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;
+  const g=cv.getContext('2d');g.scale(dpr,dpr);
+  const COL=['#ffc93c','#ff5a5f','#2f7df6','#22a35a','#e86fb0','#8a63d2','#ffffff'];
+  const n=big?11:3,span=big?3200:900,P=[],R=[];
+  for(let i=0;i<n;i++)R.push({at:Math.random()*span,x:W*(.08+.84*Math.random()),y:H,vx:(Math.random()-.5)*3,sp:(big?11:9)+Math.random()*5,ty:H*(big?.08+.45*Math.random():.15+.35*Math.random()),c:COL[Math.floor(Math.random()*COL.length)],done:false});
+  const t0=performance.now();let last=t0;
+  const step=now=>{const dt=Math.min(40,now-last)/16.7,el=now-t0;last=now;
+    g.clearRect(0,0,W,H);
+    R.forEach(r=>{if(r.done||el<r.at)return;r.y-=r.sp*dt;r.x+=r.vx*dt;g.fillStyle=r.c;g.beginPath();g.arc(r.x,r.y,3,0,7);g.fill();
+      if(r.y<=r.ty){r.done=true;const k=(big?45:25)+Math.floor(Math.random()*(big?50:25)),sp=(big?5:3.5)+Math.random()*(big?3:2),c2=COL[Math.floor(Math.random()*COL.length)];for(let j=0;j<k;j++){const a=Math.random()*Math.PI*2,v=sp*Math.sqrt(Math.random())*(.6+Math.random()*.6);P.push({x:r.x,y:r.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-Math.random(),l:.7+Math.random()*.5,c:Math.random()<.2?'#fff':Math.random()<.3?c2:r.c,s:(big?1.8:1.5)+Math.random()*(big?2.4:1.8)})}}});
+    for(let i=P.length-1;i>=0;i--){const p=P[i];p.vx*=.97;p.vy=p.vy*.97+.09*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=(big?.011:.016)*dt;if(p.l<=0){P.splice(i,1);continue}
+      g.globalAlpha=Math.max(0,p.l);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.s,0,7);g.fill();g.globalAlpha=1}
+    if(R.every(r=>r.done)&&!P.length){cv.remove();return}
+    if(el>span+6000){cv.remove();return}
+    requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}
+function win(){
+  const R=S.rec||{q:0,ok1:0,fix:0,nev:0},s=R.ok1;S.stars[S.m]=Math.max(S.stars[S.m]||0,s);
+  addSet('Dokončeno');const top=logGame('Dokončeno');fireworks(!!top);
+  modal(`<h2>${MONS[S.m].n} odešel!</h2><div class="st">${s}★/${R.q}</div>${top?'<p><b>Nový výsledek mezi 5 nejlepšími!</b></p>':''}<p>Napoprvé ${R.ok1}, opraveno ${R.fix}, ${R.nev?'NEVÍM '+chyb(R.nev):'bez chyby'}.</p><p>Souboj trval ${mmss(S.ft)}, průměrně ${secs(S.ft/Math.max(1,R.q))} na 1 příklad.</p><button class="btn" id="mNext">NOVÁ HRA</button>`);
+  // další bručoun nepřichází sám: hráč si ho vybere v řádku nebo zase klikne na Ano
+  $('mNext').onclick=()=>{const st=S.stars;S=fresh();S.stars=st;S.gone=false;close();busy=true;walk(false,()=>{busy=false;ask();render();save()})};
+  save();
+}
+function lose(){
+  S.over=true;S.overReady=false;S.started=false;S.heroSad=true;S.monSad=false;
+  addSet('Šašek se vzdal');logGame('Šašek se vzdal');
+  msg('Šašek se vzdává.','bad');render();save();
+  setTimeout(()=>{S.overReady=true;render();save()},RM?0:1500);
+}
+function ask(){S.started=false;S.heroSad=S.monSad=false;msg('Nastav příklady a klikni na Ano u bručouna.')}
+function begin(){if(S.started)return;if(S.over){S=fresh()}S.started=true;if(!S.rec||!S.rec.q)newFight();newQ();msg('Koulovačka začíná! Napiš výsledek a koule poletí.');render();save()}
+function close(){$('modal').classList.remove('on');newQ();if(S.started){S.heroSad=S.monSad=false;msg(`Koulovačka pokračuje! Na řadě je ${MONS[S.m].n}.`)}else ask();render();save()}
+
+function press(k){
+  if(busy||!S.started||$('modal').classList.contains('on'))return;
+  S.idle=0;if(S.idleMsg){S.idleMsg=false;msg('')}
+  if(k==='nevim'){submit(true);return}
+  const L=String(S.q.res).length;
+  if(k==='del'){if(!S.ans)return;S.ans=S.ans.slice(0,-1);S.red=false}
+  else if(k==='clr'){if(!S.ans)return;S.ans='';S.red=false}
+  else{if(S.red){S.ans='';S.red=false}if(S.ans.length>=L)return;S.ans+=k}
+  render();
+  if(k!=='del'&&k!=='clr'&&S.ans.length===L){busy=true;setTimeout(()=>{busy=false;submit()},280)}
+}
+
+$('pad').innerHTML=['1','2','3','4','5','6','7','8','9','clr','0','del','nevim'].map(k=>k==='nevim'?'<button class="key nevim" data-k="nevim">NEVÍM</button>':`<button class="key${k==='del'||k==='clr'?' del':''}" data-k="${k}" aria-label="${k==='del'?'Smazat číslici':k==='clr'?'Smazat vše':k}">${k==='del'?'⌫':k==='clr'?'C':k}</button>`).join('');
+$('pad').onclick=e=>{const b=e.target.closest('.key');if(b)press(b.dataset.k)};
+$('yes').onclick=begin;
+// pojistka: rozehranou sadu nejde zrušit jedním omylem; když se zruší, zapíše se do Tréninku jako nedohraná
+function quitAsk(go,undo){const R=S.rec;
+  if(!S.started||!R||!R.q||$('modal').classList.contains('on')){go();return}
+  modal(`<h2>Ukončit sadu?</h2><p>Rozehraná sada (${R.q} z ${MONS[S.m].hp} příkladů) se nedokončí a v Tréninku se zapíše jako nedohraná.</p><button class="btn" id="qN">Hrát dál</button><button class="btn red" id="qY">Ukončit</button>`);
+  $('qY').onclick=()=>{$('modal').classList.remove('on');addSet('Nedohráno');go()};
+  $('qN').onclick=()=>{$('modal').classList.remove('on');undo&&undo()}}
+$('road').onclick=e=>{const b=e.target.closest('.stop');if(!b||busy)return;const i=+b.dataset.i;if(i===S.m||!MONS[i])return;
+  quitAsk(()=>{
+  S.m=i;S.mhp=MONS[i].hp;S.ft=0;S.monSad=S.heroSad=false;S.iceHero=[];S.iceMon=[];S.gone=false;S.ans='';S.red=false;
+  if(S.over){S.over=false;S.overReady=false;S.hhp=HERO_HP}
+  newFight();newQ();render();save();
+  if(S.started){busy=true;msg(`Přichází ${MONS[i].n}!`);walk(false,()=>{busy=false;msg(`Koulovačka pokračuje! Na řadě je ${MONS[i].n}.`)})}
+  else msg(`Na louce čeká ${MONS[i].n} (${MONS[i].t}). Klikni na Ano u bručouna.`)})};
+$('d1').innerHTML=$('d2').innerHTML=[1,2,3,4,5,6,7,8,9].map(v=>`<option value="${v}">${v}</option>`).join('');
+function changed(){touched=true;savePref();const was=S.started||S.over;if(was){S=fresh();begin();msg('Nastavení se změnilo, začíná nová sada.','bad')}else newQ();render();save()}
+$('d1').onchange=()=>{if(busy){render();return}const v=+$('d1').value;quitAsk(()=>{S.d1=v;if(S.d2>S.d1)S.d2=S.d1;changed()},render)};
+$('d2').onchange=()=>{if(busy){render();return}const v=+$('d2').value;quitAsk(()=>{S.d2=v;changed()},render)};
+$('lay').onchange=()=>{if(busy||isDiv()){$('lay').value=layNow();return}const v=$('lay').value;quitAsk(()=>{S.lay=v;changed()},render)};
+$('endb').onclick=()=>{if(busy)return;quitAsk(()=>{$('modal').classList.remove('on');S=fresh();begin()})};
+const curTheme=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+const showTheme=()=>document.querySelectorAll('#theme button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===curTheme()));
+try{const th=ST.get('kp-theme');if(th==='light'||th==='dark')document.documentElement.dataset.theme=th}catch(e){}
+showTheme();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',showTheme);
+$('theme').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.documentElement.dataset.theme=b.dataset.t;try{ST.set('kp-theme',b.dataset.t)}catch(e){}showTheme()};
+// dvojklik na šaška vlevo: tajné smazání všech výsledků (kód RMHK)
+// během rozehrané partie mazání nejde
+const resetDlg=()=>{if(busy||S.started||$('modal').classList.contains('on'))return;
+  modal(`<input type="password" id="rkod" class="sel" autocomplete="off" style="width:100%;text-align:center;font-size:22px;letter-spacing:6px">`);$('box').classList.add('rbox');
+  const inp=$('rkod');inp.focus();
+  const go=()=>{if(inp.value.trim().toUpperCase()!=='RMHK'){inp.value='';return}
+    ST.set('kp-log','[]');ST.set('kp-sets','[]');TRN={};trDirty=false;ST.set('kp-train','{}');S.stars=[];save();
+    $('modal').classList.remove('on');render();msg('Výsledky jsou smazané.','ok')};
+  inp.oninput=()=>{if(inp.value.trim().length>=4)go()};
+  inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')$('modal').classList.remove('on')};
+  $('modal').onclick=e=>{if(e.target===$('modal')&&$('box').classList.contains('rbox'))$('modal').classList.remove('on')}};
+$('hero').addEventListener('dblclick',resetDlg);
+// ===== TRÉNINK: shrnutí posledních 10 dní pro rodiče a učitele =====
+// každá dohraná (nebo vzdaná) sada se ukládá zvlášť, drží se jen posledních 10 dní
+const getSets=()=>{try{const a=JSON.parse(ST.get('kp-sets')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
+function addSet(stav){const R=S.rec;if(!R||!R.q)return;const old=from10();
+  const A=getSets().filter(e=>dayKey(new Date(e.t))>=old);
+  A.push({t:Date.now(),stav,m:S.m,lay:layNow(),d1:S.d1,d2:S.d2,q:R.q,ok1:R.ok1,fix:R.fix,nev:R.nev,tt:S.ft});
+  try{ST.set('kp-sets',JSON.stringify(A))}catch(e){}}
+const CIL=10*60000; // denní cíl: 10 minut
+const durM=ms=>ms<60000?Math.round(ms/1000)+' s':ms<3600000?Math.round(ms/60000)+' min':Math.floor(ms/3600000)+' h '+Math.round(ms%3600000/60000)+' min';
+const comboTxt=(m,lay,d1,d2)=>{const M=MONS[m];return`${M.n} ${M.s} (${M.t}), ${d1} a ${d2} ${d2>=2&&d2<=4?'číslice':d2===1&&d1===1?'číslice':'číslic'}${M.o.includes('/')?'':lay==='v'?', pod sebou':', vedle sebe'}`};
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+function trainReport(){
+  const T=getTrain(),from=from10(),now=new Date();
+  const D=[...Array(10)].map((_,i)=>dayKey(new Date(now.getFullYear(),now.getMonth(),now.getDate()-9+i)));
+  const perDay=D.map(d=>Object.values(T).reduce((a,o)=>a+(o[d]||0),0));
+  const total=perDay.reduce((a,b)=>a+b,0),active=perDay.filter(x=>x>=60000).length;
+  const sets=getSets().filter(e=>dayKey(new Date(e.t))>=from&&MONS[e.m]).sort((a,b)=>a.t-b.t);
+  // každá náročnost (bručoun + číslice + zápis) se hodnotí zvlášť, aby se lehké a těžké příklady nemíchaly
+  const combos=Object.entries(T).map(([k,o])=>{const p=k.split('|');return{m:+p[0].slice(1),lay:p[1],d1:+p[2],d2:+p[3],ms:D.reduce((a,d)=>a+(o[d]||0),0)}}).filter(c=>MONS[c.m]&&c.ms>0);
+  const lvl=combos.map(c=>{const all=sets.filter(e=>e.m===c.m&&gkey(e)===gkey(c)),ss=all.filter(e=>e.stav!=='Nedohráno'),q=ss.reduce((a,e)=>a+e.q,0),ok=ss.reduce((a,e)=>a+e.ok1,0),nev=ss.reduce((a,e)=>a+e.nev,0),tt=ss.reduce((a,e)=>a+e.tt,0);
+    let tr='';if(ss.length>=2){const a=ss[0].tt/ss[0].q,b=ss[ss.length-1].tt/ss[ss.length-1].q;tr=b<a*.9?'up':b>a*1.1?'down':'same'}
+    return{...c,M:MONS[c.m],n:ss.filter(e=>e.stav==='Dokončeno').length,gave:ss.filter(e=>e.stav==='Šašek se vzdal').length,quit:all.length-ss.length,q,p:pct(ok,q),nev,per:q?tt/q:0,tr,hard:c.d1+c.d2}})
+    .sort((a,b)=>a.m-b.m||a.hard-b.hard||a.d1-b.d1||(a.lay<b.lay?-1:1));
+  const lvlTxt=c=>`${CIF[c.d1]} a ${CIF[c.d2]}${MONS[c.m].o.includes('/')?'':c.lay==='v'?', pod sebou':', vedle sebe'}`;
+  const nm=c=>`<b>${c.M.n} ${c.M.s}</b> (${c.M.t}), ${lvlTxt(c)}`;
+  const mon=MONS.map((M,i)=>{const L=lvl.filter(c=>c.m===i),top=L.slice().sort((a,b)=>b.hard-a.hard)[0];
+    return{i,M,ms:L.reduce((a,c)=>a+c.ms,0),n:L.reduce((a,c)=>a+c.n,0),gave:L.reduce((a,c)=>a+c.gave,0),quit:L.reduce((a,c)=>a+c.quit,0),kinds:L.length,top}});
+  const quitAll=lvl.reduce((a,c)=>a+c.quit,0);
+  const v=total>=CIL*7&&active>=6?['g','Pilný','Trénoval pravidelně a dost.']:total>=CIL*3||active>=3?['y','Mohl by víc','Trénoval, ale málo nebo nepravidelně.']:['r','Flákal se','Trénoval jen velmi málo.'];
+  const played=lvl.filter(c=>c.q>0||c.quit>0);
+  const good=played.filter(c=>c.q>0&&c.p>=90&&!c.nev&&!c.gave&&c.quit<2);
+  const bad=played.filter(c=>c.q>0&&(c.p<75||c.nev>0)||c.gave>0||c.quit>=2).sort((a,b)=>a.p-b.p);
+  const little=mon.filter(x=>x.ms<5*60000);
+  const easy=good.filter(c=>c.p>=95&&c.per<3000);
+  const why=c=>[c.quit?`${c.quit}× sadu nedohrál`:'',c.gave?`šašek se ${c.gave}× vzdal`:'',c.nev?`${chyb(c.nev)} (NEVÍM)`:'',c.q&&c.p<75?`napoprvé jen ${c.p} %`:''].filter(Boolean).join(', ');
+  const main=combos.slice().sort((a,b)=>b.ms-a.ms).slice(0,2).filter((c,i)=>i===0||c.ms>=total*.25).map(c=>lvl.find(l=>gkey(l)===gkey(c)));
+  let should='';
+  if(bad.length)should=`trénovat ${nm(bad[0])}. Proč: ${why(bad[0])}.`;
+  else if(little.length)should=`dát víc času: <b>${little[0].M.n} ${little[0].M.s} (${little[0].M.t})</b>. Za 10 dní jen ${little[0].ms?durM(little[0].ms):'0 minut'}.`;
+  else if(easy.length)should=`zkusit těžší příklady, víc číslic: ${nm(easy[0])} už umí.`;
+  else should='začít trénovat, aspoň 10 minut denně.';
+  if(v[0]!=='g'&&total)should+=` A trénovat častěji, aspoň 10 minut denně.`;
+  const maxD=Math.max(CIL,...perDay);
+  const li=a=>a.length?'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p class="tz">nic</p>';
+  const dd=d=>{const[,mo,da]=d.split('-').map(Number);return da+'. '+mo+'.'};
+  const trS={up:'<span class="up">↑ zlepšuje se</span>',down:'<span class="dn">↓ zhoršuje se</span>',same:'→ stejně','':'–'};
+  modal(`<h2>Trénink za posledních 10 dní</h2><p class="tper">${dd(D[0])} až ${dd(D[9])}</p>
+<div class="verd ${v[0]}"><b>${v[1]}</b><span>${v[2]} Trénoval ${active} ${active===1?'den':active>=2&&active<=4?'dny':'dní'} z 10, celkem ${total?durM(total):'0 minut'} (cíl ${durM(CIL*10)}).${quitAll?` <b class="qn">Nedohraných sad: ${quitAll}</b>`:''}</span></div>
+<div class="tbx"><div class="tmain"><h3>Hlavně trénoval</h3>${main.length?main.map(c=>`<p>${nm(c)}<br>${durM(c.ms)} · ${pct(c.ms,total)} % času</p>`).join(''):'<p>Za posledních 10 dní nic.</p>'}</div>
+<div class="tmain sh"><h3>Hlavně by měl</h3><p>${should}</p></div></div>
+<h3>Kolik trénoval každý den</h3><div class="cal">${D.map((d,i)=>`<div title="${dd(d)}: ${perDay[i]?durM(perDay[i]):'netrénoval'}"><i style="height:${perDay[i]?Math.max(4,perDay[i]/maxD*100):0}%" class="${perDay[i]>=CIL?'ok':perDay[i]?'lo':''}"></i><span>${perDay[i]?Math.round(perDay[i]/60000):'–'}</span><small${i===9?' class="dn9"':''}>${i===9?'dnes':dd(d)}</small></div>`).join('')}</div><p class="tz">Číslo nad dnem jsou minuty. Zelená: splnil cíl 10 minut.</p>
+<h3>Podle bručounů</h3><table class="ttab"><tr><th>Bručoun</th><th>Čas</th><th>Sad</th><th>Náročností</th><th>Nejtěžší, co zkoušel</th></tr>${mon.map(x=>`<tr${!x.ms?' class="zr"':''}><td>${x.M.n} ${x.M.s}</td><td>${x.ms?durM(x.ms):'netrénoval'}</td><td>${x.n}${x.gave?` <span class="dn">+${x.gave} vzdal</span>`:''}${x.quit?` <span class="dn">+${x.quit} nedohráno</span>`:''}</td><td>${x.kinds||'–'}</td><td class="lv">${x.top?lvlTxt(x.top):'–'}</td></tr>`).join('')}</table>
+<h3>Náročnost, kterou zkoušel</h3>${lvl.length?`<table class="ttab tlv"><tr><th>Bručoun</th><th>Náročnost</th><th>Čas</th><th>Sad</th><th>Napoprvé</th><th>Chyby</th><th>Na příklad</th><th>Vývoj</th></tr>${lvl.map(c=>`<tr><td>${c.M.n} ${c.M.s}</td><td class="lv">${lvlTxt(c)}</td><td>${durM(c.ms)}</td><td>${c.n}${c.gave?` <span class="dn">+${c.gave} vzdal</span>`:''}${c.quit?` <span class="dn">+${c.quit} nedohráno</span>`:''}</td><td>${c.q?c.p+' %':'–'}</td><td${c.nev?' class="dn"':''}>${c.q?(c.nev?chyb(c.nev):'bez chyby'):'–'}</td><td>${c.q?secs(c.per):'–'}</td><td>${trS[c.tr]}</td></tr>`).join('')}</table>`:'<p class="tz">Za posledních 10 dní nic.</p>'}
+<div class="tbx"><div><h3>✅ Co mu jde</h3>${li(good.map(c=>`${nm(c)}: napoprvé ${c.p} %, ${secs(c.per)} na příklad`))}</div>
+<div><h3>⚠️ Co mu nejde</h3>${li(bad.map(c=>`${nm(c)}: ${why(c)}`))}</div></div>
+<div class="tbx"><div><h3>⏱️ Dal tomu málo času</h3>${li(little.map(x=>`<b>${x.M.n} ${x.M.s}</b> (${x.M.t}): ${x.ms?durM(x.ms):'vůbec'}`))}</div>
+<div><h3>💡 Nemusí už tolik</h3>${li(easy.map(c=>`${nm(c)} umí, zkusit víc číslic`))}</div></div>
+<p class="tz">Úspěšnost, chyby a vývoj se počítají zvlášť pro každou náročnost, jen z dohraných a vzdaných sad. Nedohraná sada = hráč ji sám ukončil. Do času se u jednoho příkladu počítá nejvýš 1 minuta, delší nečinnost ne. Málo času = méně než 5 minut za 10 dní.</p>
+<button class="btn" id="tClose">Zavřít</button>`,true);
+  $('box').classList.add('trep');$('tClose').onclick=()=>$('modal').classList.remove('on');
+}
+$('trb').onclick=()=>{if(busy||$('modal').classList.contains('on'))return;trainReport()};
+$('helpb').onclick=()=>{if(busy||$('modal').classList.contains('on'))return;
+  modal(`<h2>Jak hrát?</h2><ol class="help">
+<li><b>Vyber bručouna</b> v řádku pod loukou. Každý počítá něco jiného:
+<div class="hsg"><span><b>+</b>sčítání</span><span><b>−</b>odčítání</span><span><b>±</b>obojí</span><span><b>×</b>násobení</span><span><b>:</b>dělení</span><span><b>?</b>směs</span></div>
+Šutrák <b>?</b> míchá sčítání, odčítání a násobení.</li>
+<li><b>Nastav příklady:</b> kolik číslic mají čísla a jestli je psát vedle sebe, nebo pod sebou.</li>
+<li>Klikni na <b>Ano!</b> a koulovačka začne.</li>
+<li><b>Napiš výsledek</b> tlačítky nebo na klávesnici. Když je správně, poletí sněhová koule na bručouna.</li>
+<li>Když se spleteš, bručoun hodí kouli na šaška. Výsledek oprav a zkus to znovu.</li>
+<li>Tlačítko <b>NEVÍM</b> ukáže výsledek, ale šašek přijde o život a příklad se počítá jako chyba.</li>
+<li>S každým bručounem počítáš <b>15 příkladů</b>. Za každý příklad spočítaný napoprvé dostaneš <b>hvězdičku</b>, třeba 9★/15. Šašek má 5 životů.</li>
+</ol><button class="btn" id="mHelpOk">Rozumím</button>`);
+  $('mHelpOk').onclick=()=>$('modal').classList.remove('on')};
+
+const getLog=()=>{try{const l=JSON.parse(ST.get('kp-log')||'[]');return Array.isArray(l)?l:[]}catch(e){return[]}};
+function logGame(stav){
+  const R=S.rec;if(S.logged||!R||!R.q)return;
+  if(stav==='Hra zrušena'&&R.q<=1)return;
+  if(stav!=='Dokončeno')return;
+  S.logged=true;const c={m:S.m,lay:layNow(),d1:S.d1,d2:S.d2,...(S.cfg&&S.cfg.m!=null?S.cfg:{})};delete c.ops;
+  const L=getLog();const now=Date.now();L.push({t:now,stav,...c,tt:S.ft,q:R.q,ok1:R.ok1,fix:R.fix,nev:R.nev,err:R.err});
+  const P=prune(L);try{ST.set('kp-log',JSON.stringify(P))}catch(e){}
+  return P.some(e=>e.t===now);
+}
+const rank=(a,b)=>(a.stav!=='Dokončeno')-(b.stav!=='Dokončeno')||(a.nev>0)-(b.nev>0)||a.tt/a.q-b.tt/b.q;
+function best(){
+  const LY=layNow(),k=gkey({m:S.m,lay:LY,d1:S.d1,d2:S.d2});
+  const A=getLog().filter(e=>e.stav==='Dokončeno'&&gkey(e)===k),L=A.slice().sort(rank).slice(0,5),nt=Math.max(0,...A.map(e=>e.t));
+  const kdy=t=>{const d=new Date(t);return d.toLocaleDateString('cs-CZ',{day:'numeric',month:'numeric'})+' '+d.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'})};
+  $('best').innerHTML=`<h4>Nejlepší výsledky</h4>`+(L.length?`<table><tr><th>#</th><th>Kdy</th><th>Hodnocení</th><th>Chyby</th><th>Na příklad</th></tr>${L.map((e,i)=>`<tr${e.t===nt?' class="nw1" title="Poslední výsledek"':''}><td>${i+1}.</td><td>${kdy(e.t)}</td><td class="hv">${e.ok1}★/${e.q}</td><td${e.nev?' class="ch"':''}>${e.nev?chyb(e.nev):'bez chyby'}</td><td>${secs(e.tt/e.q)}</td></tr>`).join('')}</table>`:'<p>Zatím žádný výsledek.</p>')+trainHTML(k);
+}
+// čas tréninku po dnech pro každou kombinaci (bručoun, zápis, číslice)
+const dayKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let TRN=null,trDirty=false;
+// čas tréninku se drží jen za posledních 10 dní (dnes + 9 předchozích); 5 nejlepších výsledků se nemaže
+const from10=()=>{const n=new Date();return dayKey(new Date(n.getFullYear(),n.getMonth(),n.getDate()-9))};
+function trainTrim(T){const old=from10();let ch=false;Object.keys(T).forEach(k=>{const o=T[k];Object.keys(o).forEach(d=>{if(d<old){delete o[d];ch=true}});if(!Object.keys(o).length){delete T[k];ch=true}});return ch}
+const getTrain=()=>{if(!TRN){try{TRN=JSON.parse(ST.get('kp-train')||'{}')||{}}catch(e){TRN={}}if(trainTrim(TRN))trDirty=true}return TRN};
+function trainAdd(dt){const T=getTrain(),k=gkey({m:S.m,lay:layNow(),d1:S.d1,d2:S.d2}),d=dayKey(new Date());(T[k]=T[k]||{})[d]=(T[k][d]||0)+dt;trDirty=true}
+function trainFlush(){if(!trDirty)return;trDirty=false;const T=getTrain();trainTrim(T);try{ST.set('kp-train',JSON.stringify(T))}catch(e){}}
+setInterval(trainFlush,5000);addEventListener('pagehide',trainFlush);
+const dur=ms=>{const s=Math.round(ms/1000);if(s<60)return s+' s';const m=Math.floor(s/60);if(m<60)return m+' min '+(s%60)+' s';return Math.floor(m/60)+' h '+(m%60)+' min'};
+function trainHTML(k){
+  const o=getTrain()[k]||{},days=Object.keys(o).filter(d=>o[d]>=1000).sort();if(!days.length)return'';
+  const now=new Date(),from=dayKey(new Date(now.getFullYear(),now.getMonth(),now.getDate()-9));
+  const sum=days.filter(d=>d>=from).reduce((a,d)=>a+o[d],0),last=days[days.length-1],[y,mo,da]=last.split('-').map(Number);
+  const lastTxt=(last===dayKey(now)?'dnes, ':'')+da+'. '+mo+'. '+y;
+  return `<div class="trn"><span>Trénink za posledních 10 dní <b>${dur(sum)}</b></span><span>Průměr na den <b>${dur(sum/10)}</b></span><span>Naposledy trénoval/a <b>${lastTxt} · ${dur(o[last])}</b></span></div>`;
+}
+const gkey=e=>[e.m!=null?'m'+e.m:e.ops,e.lay,e.d1,e.d2].join('|');
+function prune(L){const G={};L.forEach(e=>(G[gkey(e)]=G[gkey(e)]||[]).push(e));let out=[];Object.values(G).forEach(g=>{out=out.concat(g.slice().sort(rank).slice(0,5))});return out.sort((a,b)=>a.t-b.t)}
+const CIF=[,'jednociferné','dvouciferné','trojciferné','čtyřciferné','pěticiferné','šesticiferné','sedmiciferné','osmiciferné','devíticiferné'];
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if($('modal').classList.contains('on')){if(e.key==='Enter'){const b=$('box').querySelector('button');if(b){e.preventDefault();b.click()}}return}
+  if(/^[0-9]$/.test(e.key))press(e.key);
+  else if(e.key==='Backspace'){e.preventDefault();press('del')}
+  else if(e.key==='Delete'||e.key==='Escape')press('clr');
+});
+
+function start(data){
+  S=fresh();
+  let saved=data&&data.m!=null?data:null;
+  if(!saved){try{saved=JSON.parse(ST.get('kp-state')||'null')}catch(e){}}
+  if(saved&&saved.stats&&(saved.v||0)<3){
+    // starší uložení: v1 = 5 bručounů bez Půlíka, v2 = Mlhoš, Kapalín, Trnatka, Půlík, Bublinec, Šutrák
+    const map=!saved.stats['/']?[0,1,3,2,5]:[0,1,3,4,2,5];
+    saved.stats['/']=saved.stats['/']||[0,0,0];
+    if(map[saved.m]!=null)saved.m=map[saved.m];
+    if(Array.isArray(saved.stars)){const st=[];saved.stars.forEach((x,i)=>{if(map[i]!=null)st[map[i]]=x});saved.stars=st}
+    saved.v=3}
+  if(saved&&saved.stats&&(saved.v||0)<4){saved.mhp=MONS[saved.m]?MONS[saved.m].hp:15;saved.rec={q:0,ok1:0,fix:0,nev:0,err:0};saved.ft=0;saved.logged=false;saved.cfg=null;saved.stars=[];saved.v=4}
+  if(saved&&MONS[saved.m]&&saved.stats){S=Object.assign(fresh(),saved);S.mhp=Math.min(S.mhp,MONS[S.m].hp);S.gone=false}
+  // hra zavřená během poklony / odchodu bručouna: souboj začne znovu, aby se nezasekl na 0
+  if(S.mhp<=0){S.mhp=MONS[S.m].hp;S.rec={q:0,ok1:0,fix:0,nev:0,err:0};S.ft=0;S.logged=false;S.cfg=null;S.iceMon=[];S.monSad=false}
+  if(!S.q||!MONS[S.m].o.includes(S.q.op))newQ();
+  flowers();
+  const p0=pref();S.lay=p0.lay;S.d1=p0.d1;S.d2=p0.d2;ask();
+  render();
+}
+let taskW=0;const roTask=new ResizeObserver(()=>{const w=$('task').clientWidth;if(S&&S.q&&w!==taskW){taskW=w;render()}});roTask.observe($('task'));let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(S&&S.q&&!$('mon').dataset.anim)render()},150)});
+let lastT=Date.now();
+const ticker=setInterval(()=>{const n=Date.now(),dt=Math.min(n-lastT,1000);lastT=n;if(!S||!S.started||document.hidden||$('modal').classList.contains('on'))return;S.qt+=dt;
+  // nečinnost: bez stisku klávesy se do souboje a tréninku počítá nejvýš 60 s
+  S.idle=(S.idle||0)+dt;if(S.idle<=IDLE){S.ft+=dt;S.tt+=dt;trainAdd(dt)}else if(!S.idleMsg){S.idleMsg=true;msg('Stopky souboje stojí, dlouho se nic neděje. Napiš výsledek a pokračuj.','bad')}
+  clock()},200);
+const IDLE=60000;
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+cloudInit();
+}
+</script>
+</body>
+</html>

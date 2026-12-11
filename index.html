@@ -555,7 +555,8 @@ function trainReport(){
   const played=lvl.filter(c=>c.q>0);
   const good=played.filter(c=>c.q>0&&c.p>=90&&!c.nev&&!c.gave);
   const bad=played.filter(c=>c.q>0&&(c.p<75||c.nev>0)||c.gave>0).sort((a,b)=>a.p-b.p);
-  const little=mon.filter(x=>x.ms<5*60000);
+  // bez jakéhokoli tréninku (např. po smazání výsledků) se seznam „málo času“ nevypisuje
+  const little=total?mon.filter(x=>x.ms<5*60000):[];
   const easy=good.filter(c=>c.p>=95&&c.per<3000);
   const why=c=>[c.gave?`šašek se ${c.gave}× vzdal`:'',c.nev?`${chyb(c.nev)} (NEVÍM)`:'',c.q&&c.p<75?`napoprvé jen ${c.p} %`:''].filter(Boolean).join(', ');
   const main=combos.slice().sort((a,b)=>b.ms-a.ms).slice(0,2).filter((c,i)=>i===0||c.ms>=total*.25).map(c=>lvl.find(l=>gkey(l)===gkey(c)));

@@ -465,7 +465,8 @@ function win(){
 }
 function lose(){
   S.over=true;S.overReady=false;S.started=false;S.heroSad=true;S.monSad=false;
-  trainCommit();addSet('Šašek se vzdal');logGame('Šašek se vzdal');
+  // šašek se vzdal = sada není dohraná: nezapisuje se a její čas se nepočítá
+  PEND={};
   msg('Šašek se vzdává.','bad');render();save();
   setTimeout(()=>{S.overReady=true;render();save()},RM?0:1500);
 }
@@ -548,25 +549,25 @@ function trainReport(){
   const total=perDay.reduce((a,b)=>a+b,0),active=perDay.filter(x=>x>=60000).length;
   // hodnotí se dny od začátku; dnešek jen když už splnil cíl (rozehraný den nemůže zhoršit hodnocení)
   const today=perDay[9],J=D.map((d,i)=>i<9&&d>=from||i===9&&today>=CIL?perDay[i]:null).filter(x=>x!=null),NJ=J.length,totJ=J.reduce((a,b)=>a+b,0),actJ=J.filter(x=>x>=60000).length;
-  const sets=getSets().filter(e=>dayKey(new Date(e.t))>=from&&MONS[e.m]&&e.stav!=='Nedohráno').sort((a,b)=>a.t-b.t);
+  const sets=getSets().filter(e=>dayKey(new Date(e.t))>=from&&MONS[e.m]&&e.stav==='Dokončeno').sort((a,b)=>a.t-b.t);
   // každá náročnost (bručoun + číslice + zápis) se hodnotí zvlášť, aby se lehké a těžké příklady nemíchaly
   const combos=Object.entries(T).map(([k,o])=>{const p=k.split('|');return{m:+p[0].slice(1),lay:p[1],d1:+p[2],d2:+p[3],ms:D.reduce((a,d)=>a+(o[d]||0),0)}}).filter(c=>MONS[c.m]&&c.ms>0);
   const lvl=combos.map(c=>{const ss=sets.filter(e=>e.m===c.m&&gkey(e)===gkey(c)),q=ss.reduce((a,e)=>a+e.q,0),ok=ss.reduce((a,e)=>a+e.ok1,0),nev=ss.reduce((a,e)=>a+e.nev,0),tt=ss.reduce((a,e)=>a+e.tt,0);
     let tr='';if(ss.length>=2){const a=ss[0].tt/ss[0].q,b=ss[ss.length-1].tt/ss[ss.length-1].q;tr=b<a*.9?'up':b>a*1.1?'down':'same'}
-    return{...c,M:MONS[c.m],n:ss.filter(e=>e.stav==='Dokončeno').length,gave:ss.filter(e=>e.stav==='Šašek se vzdal').length,q,p:pct(ok,q),nev,per:q?tt/q:0,tr,hard:c.d1+c.d2}})
+    return{...c,M:MONS[c.m],n:ss.length,q,p:pct(ok,q),nev,per:q?tt/q:0,tr,hard:c.d1+c.d2}})
     .sort((a,b)=>a.m-b.m||a.hard-b.hard||a.d1-b.d1||(a.lay<b.lay?-1:1));
   const lvlTxt=c=>`${CIF[c.d1]} a ${CIF[c.d2]}${MONS[c.m].o.includes('/')?'':c.lay==='v'?', pod sebou':', vedle sebe'}`;
   const nm=c=>`<b>${c.M.n} ${c.M.s}</b> (${c.M.t}), ${lvlTxt(c)}`;
   const mon=MONS.map((M,i)=>{const L=lvl.filter(c=>c.m===i),top=L.slice().sort((a,b)=>b.hard-a.hard)[0];
-    return{i,M,ms:L.reduce((a,c)=>a+c.ms,0),n:L.reduce((a,c)=>a+c.n,0),gave:L.reduce((a,c)=>a+c.gave,0),kinds:L.length,top}});
+    return{i,M,ms:L.reduce((a,c)=>a+c.ms,0),n:L.reduce((a,c)=>a+c.n,0),kinds:L.length,top}});
   const v=!N?['n','Začínáme','Zatím nedohrál žádnou sadu. Hodnocení začne od první dohrané sady.']:!NJ?['n','Začal','Trénuje teprve první den, hodnotit se začne zítra.']:totJ>=CIL*.7*NJ&&actJ>=Math.ceil(.6*NJ)?['g','Pilný','Trénoval pravidelně a dost.']:totJ>=CIL*.3*NJ||actJ>=Math.ceil(.3*NJ)?['y','Mohl by víc','Trénoval, ale málo nebo nepravidelně.']:['r','Flákal se','Trénoval jen velmi málo.'];
   const played=lvl.filter(c=>c.q>0);
-  const good=played.filter(c=>c.q>0&&c.p>=90&&!c.nev&&!c.gave);
-  const bad=played.filter(c=>c.q>0&&(c.p<75||c.nev>0)||c.gave>0).sort((a,b)=>a.p-b.p);
+  const good=played.filter(c=>c.q>0&&c.p>=90&&!c.nev);
+  const bad=played.filter(c=>c.q>0&&(c.p<75||c.nev>0)).sort((a,b)=>a.p-b.p);
   // bez jakéhokoli tréninku (např. po smazání výsledků) se seznam „málo času“ nevypisuje
   const little=NJ?mon.filter(x=>x.ms<30000*N):[];
   const easy=good.filter(c=>c.p>=95&&c.per<3000);
-  const why=c=>[c.gave?`šašek se ${c.gave}× vzdal`:'',c.nev?`${chyb(c.nev)} (NEVÍM)`:'',c.q&&c.p<75?`napoprvé jen ${c.p} %`:''].filter(Boolean).join(', ');
+  const why=c=>[c.nev?`${chyb(c.nev)} (NEVÍM)`:'',c.q&&c.p<75?`napoprvé jen ${c.p} %`:''].filter(Boolean).join(', ');
   const main=combos.slice().sort((a,b)=>b.ms-a.ms).slice(0,2).filter((c,i)=>i===0||c.ms>=total*.25).map(c=>lvl.find(l=>gkey(l)===gkey(c)));
   let should='';
   if(bad.length)should=`trénovat ${nm(bad[0])}. Proč: ${why(bad[0])}.`;
@@ -583,13 +584,13 @@ function trainReport(){
 <div class="tbx"><div class="tmain"><h3>Hlavně trénoval</h3>${main.length?main.map(c=>`<p>${nm(c)}<br>${durM(c.ms)} · ${pct(c.ms,total)} % času</p>`).join(''):'<p>Zatím nic.</p>'}</div>
 <div class="tmain sh"><h3>Hlavně by měl</h3><p>${should}</p></div></div>
 <h3>Kolik trénoval každý den</h3><div class="cal">${D.map((d,i)=>`<div${d<from?' class="pre"':''} title="${dd(d)}: ${d<from?'před začátkem':perDay[i]?durM(perDay[i]):'netrénoval'}"><i style="height:${perDay[i]?Math.max(4,perDay[i]/maxD*100):0}%" class="${perDay[i]>=CIL?'ok':perDay[i]?'lo':''}"></i><span>${perDay[i]?Math.round(perDay[i]/60000):'–'}</span><small${i===9?' class="dn9"':''}>${i===9?'dnes':dd(d)}</small></div>`).join('')}</div><p class="tz">Číslo nad dnem jsou minuty. Zelená: splnil cíl 10 minut.</p>
-<h3>Podle bručounů</h3><table class="ttab"><tr><th>Bručoun</th><th>Čas</th><th>Sad</th><th>Náročností</th><th>Nejtěžší, co zkoušel</th></tr>${mon.map(x=>`<tr${!x.ms?' class="zr"':''}><td>${x.M.n} ${x.M.s}</td><td>${x.ms?durM(x.ms):'netrénoval'}</td><td>${x.n}${x.gave?` <span class="dn">+${x.gave} vzdal</span>`:''}</td><td>${x.kinds||'–'}</td><td class="lv">${x.top?lvlTxt(x.top):'–'}</td></tr>`).join('')}</table>
-<h3>Náročnost, kterou zkoušel</h3>${lvl.length?`<table class="ttab tlv"><tr><th>Bručoun</th><th>Náročnost</th><th>Čas</th><th>Sad</th><th>Napoprvé</th><th>Chyby</th><th>Na příklad</th><th>Vývoj</th></tr>${lvl.map(c=>`<tr><td>${c.M.n} ${c.M.s}</td><td class="lv">${lvlTxt(c)}</td><td>${durM(c.ms)}</td><td>${c.n}${c.gave?` <span class="dn">+${c.gave} vzdal</span>`:''}</td><td>${c.q?c.p+' %':'–'}</td><td${c.nev?' class="dn"':''}>${c.q?(c.nev?chyb(c.nev):'bez chyby'):'–'}</td><td>${c.q?secs(c.per):'–'}</td><td>${trS[c.tr]}</td></tr>`).join('')}</table>`:'<p class="tz">Zatím nic.</p>'}
+<h3>Podle bručounů</h3><table class="ttab"><tr><th>Bručoun</th><th>Čas</th><th>Sad</th><th>Náročností</th><th>Nejtěžší, co zkoušel</th></tr>${mon.map(x=>`<tr${!x.ms?' class="zr"':''}><td>${x.M.n} ${x.M.s}</td><td>${x.ms?durM(x.ms):'netrénoval'}</td><td>${x.n}</td><td>${x.kinds||'–'}</td><td class="lv">${x.top?lvlTxt(x.top):'–'}</td></tr>`).join('')}</table>
+<h3>Náročnost, kterou zkoušel</h3>${lvl.length?`<table class="ttab tlv"><tr><th>Bručoun</th><th>Náročnost</th><th>Čas</th><th>Sad</th><th>Napoprvé</th><th>Chyby</th><th>Na příklad</th><th>Vývoj</th></tr>${lvl.map(c=>`<tr><td>${c.M.n} ${c.M.s}</td><td class="lv">${lvlTxt(c)}</td><td>${durM(c.ms)}</td><td>${c.n}</td><td>${c.q?c.p+' %':'–'}</td><td${c.nev?' class="dn"':''}>${c.q?(c.nev?chyb(c.nev):'bez chyby'):'–'}</td><td>${c.q?secs(c.per):'–'}</td><td>${trS[c.tr]}</td></tr>`).join('')}</table>`:'<p class="tz">Zatím nic.</p>'}
 <div class="tbx"><div><h3>✅ Co mu jde</h3>${li(good.map(c=>`${nm(c)}: napoprvé ${c.p} %, ${secs(c.per)} na příklad`))}</div>
 <div><h3>⚠️ Co mu nejde</h3>${li(bad.map(c=>`${nm(c)}: ${why(c)}`))}</div></div>
 <div class="tbx"><div><h3>⏱️ Dal tomu málo času</h3>${li(little.map(x=>`<b>${x.M.n} ${x.M.s}</b> (${x.M.t}): ${x.ms?durM(x.ms):'vůbec'}`))}</div>
 <div><h3>💡 Nemusí už tolik</h3>${li(easy.map(c=>`${nm(c)} umí, zkusit víc číslic`))}</div></div>
-<p class="tz">Úspěšnost, chyby a vývoj se počítají zvlášť pro každou náročnost, jen z dohraných a vzdaných sad. Sada ukončená předčasně se nezapisuje a nepočítá se ani do času. Do času se u jednoho příkladu počítá nejvýš 1 minuta, delší nečinnost ne. Hodnotí se ode dne první dohrané sady, nejvýš 10 dní zpět; po smazání výsledků se začíná znovu. Dnešek se do hodnocení počítá, až když splní cíl. Málo času = méně než půl minuty na den.</p>
+<p class="tz">Úspěšnost, chyby a vývoj se počítají zvlášť pro každou náročnost, jen z dohraných sad. Nedohraná sada (ukončená předčasně nebo když se šašek vzdá) se nezapisuje a nepočítá se ani do času. Do času se u jednoho příkladu počítá nejvýš 1 minuta, delší nečinnost ne. Hodnotí se ode dne první dohrané sady, nejvýš 10 dní zpět; po smazání výsledků se začíná znovu. Dnešek se do hodnocení počítá, až když splní cíl. Málo času = méně než půl minuty na den.</p>
 <button class="btn" id="tClose">Zavřít</button>`,true);
   $('box').classList.add('trep');$('tClose').onclick=()=>$('modal').classList.remove('on');
 }
@@ -605,7 +606,7 @@ $('helpb').onclick=()=>{if(busy||$('modal').classList.contains('on'))return;
 <li>Když se spleteš, bručoun hodí kouli na šaška. Výsledek oprav a zkus to znovu.</li>
 <li>Tlačítko <b>NEVÍM</b> ukáže výsledek, ale šašek přijde o život a příklad se počítá jako chyba.</li>
 <li>S každým bručounem počítáš <b>15 příkladů</b>. Za každý příklad spočítaný napoprvé dostaneš <b>hvězdičku</b>, třeba 9★/15. Šašek má 5 životů.</li>
-<li>Když uprostřed sady přepneš na jiného bručouna nebo hru zavřeš, sada skončí a nikam se nezapíše.</li>
+<li>Když uprostřed sady přepneš na jiného bručouna nebo hru zavřeš, sada skončí a nikam se nezapíše. Stejně tak když šašek přijde o všechny životy a vzdá se.</li>
 </ol><button class="btn" id="mHelpOk">Rozumím</button>`);
   $('mHelpOk').onclick=()=>$('modal').classList.remove('on')};
 
@@ -635,12 +636,12 @@ function trainTrim(T){const old=from10();let ch=false;Object.keys(T).forEach(k=>
 const getTrain=()=>{if(!TRN){try{TRN=JSON.parse(ST.get('kp-train')||'{}')||{}}catch(e){TRN={}}if(trainTrim(TRN))trDirty=true}return TRN};
 // začátek hodnocení = den první dohrané sady (po smazání výsledků se počítá znovu od nuly)
 function startDay(){const v=ST.get('kp-start');if(/^\d{4}-\d\d-\d\d$/.test(v||''))return v;
-  const ds=[...Object.values(getTrain()).flatMap(o=>Object.keys(o)),...getSets().map(e=>dayKey(new Date(e.t)))].sort();
+  const ds=[...Object.values(getTrain()).flatMap(o=>Object.keys(o)),...getSets().filter(e=>e.stav==='Dokončeno').map(e=>dayKey(new Date(e.t)))].sort();
   if(ds.length){try{ST.set('kp-start',ds[0])}catch(e){}return ds[0]}return null}
 // dny, za které se hodnotí: od začátku, nejvýš posledních 10
 function evalDays(){const st=startDay(),n=new Date();if(!st)return[];return[...Array(10)].map((_,i)=>dayKey(new Date(n.getFullYear(),n.getMonth(),n.getDate()-9+i))).filter(d=>d>=st)}
 const zaDny=N=>N<=1?'dnes':N<5?`za poslední ${N} dny`:`za posledních ${N} dní`;
-// čas rozehrané sady se drží stranou a do tréninku se připíše až po dohrání (nebo když se šašek vzdá); nedokončená sada se nepočítá
+// čas rozehrané sady se drží stranou a do tréninku se připíše až po dohrání; nedohraná sada (i když se šašek vzdá) se nepočítá
 let PEND={};
 function trainAdd(dt){const d=dayKey(new Date());PEND[d]=(PEND[d]||0)+dt}
 function trainCommit(){if(!startDay())ST.set('kp-start',dayKey(new Date()));const T=getTrain(),k=gkey({m:S.m,lay:layNow(),d1:S.d1,d2:S.d2});Object.keys(PEND).forEach(d=>{(T[k]=T[k]||{})[d]=(T[k][d]||0)+PEND[d]});PEND={};trDirty=true;trainFlush()}

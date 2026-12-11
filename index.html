@@ -63,7 +63,6 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 .ttab{width:100%;border-collapse:collapse;font-size:14px}.ttab th{font-size:12px;color:var(--muted);text-align:right;padding:4px 6px;border-bottom:2px solid var(--line);white-space:nowrap}
 .ttab td{text-align:right;padding:4px 6px;border-bottom:1px solid var(--line);white-space:nowrap}.ttab th:first-child,.ttab td:first-child{text-align:left;font-weight:800}.ttab tr.zr td{color:var(--muted)}
 .tlv td.lv{text-align:left;font-weight:700}.tlv th:nth-child(2){text-align:left}
-.verd b.qn{display:inline;background:none;color:var(--coral);font:800 15px Nunito,sans-serif;padding:0}
 .trep .up{color:var(--green);font-weight:800}.trep .dn{color:var(--coral);font-weight:800}.trep .tz{font-size:13px;color:var(--muted);margin:4px 0}
 .box.trep>.btn{display:block;margin:16px auto 0}
 @media(max-width:600px){.tbx{grid-template-columns:1fr}.verd{flex-direction:column;align-items:flex-start}.ttab{font-size:12px}}
@@ -76,11 +75,10 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 .endb{font:800 16px Nunito,sans-serif;min-height:48px;padding:0 18px;border-radius:14px;border:2px solid var(--coral);background:var(--card);color:var(--coral);cursor:pointer}
 .endb:hover{background:var(--coral);color:#fff}
 .endb:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.box .btn.red{background:var(--coral)}.box .btn.green{background:var(--green)}
-.ops button{font-family:"Baloo 2",sans-serif;font-size:22px;width:46px;padding:2px 0}
-.arena{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2) 70%);height:clamp(160px,min(36vw,31vh),360px);border:3px solid var(--line)}
+.box .btn.red{background:var(--coral)}
+.arena{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2) 70%);height:clamp(150px,min(36vw,27vh),360px);border:3px solid var(--line)}
 .arena svg.bg{position:absolute;inset:0;width:100%;height:100%}
-.fighter{position:absolute;bottom:6%;width:clamp(80px,min(22%,15.5vh),200px)}
+.fighter{position:absolute;bottom:6%;width:clamp(70px,min(22%,13vh),200px)}
 .fighter svg{width:100%;height:auto;display:block;overflow:visible}
 .hero{left:6%}.mon{right:6%}
 .lg{transform-box:fill-box;transform-origin:50% 0}
@@ -102,7 +100,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 .hp{height:12px;border-radius:8px;background:color-mix(in srgb,var(--ink) 14%,transparent);overflow:hidden;margin-top:4px}
 .hp i{display:block;height:100%;border-radius:8px;background:var(--green);transition:width .4s}
 .bar.r .hp i{background:var(--coral);margin-left:auto}
-.road{display:flex;gap:8px;justify-content:space-between;margin:8px 0}
+.road{display:flex;gap:8px;justify-content:space-between;margin:5px 0}
 .road .stop{flex:1 1 0;justify-content:center;font-family:Nunito,sans-serif;color:var(--ink);cursor:pointer}
 .road .stop:hover{border-color:var(--blue)}.road .stop:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .stop .sg{font:800 20px "Baloo 2",sans-serif;line-height:1;min-width:1.1em;text-align:center}
@@ -114,27 +112,20 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 .play{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:stretch}
 .panel{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px}
 .btn{border:0;border-radius:14px;min-height:48px;padding:8px 10px;font-size:18px;font-weight:800;color:#fff;cursor:pointer;line-height:1.1}
-.btn small{display:block;font:700 13px Nunito,sans-serif;opacity:.92}
-.btn[aria-pressed=true]{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--ink)}
-.s0{background:#f08c00}.s1{background:var(--blue)}.s2{background:var(--green)}
 .task{text-align:center;padding:2px 0 0;min-height:calc(min(40px,4.2vh)*3.85);display:flex;align-items:center;justify-content:center;margin-bottom:8px}
 .big.two{display:inline-grid;grid-template-columns:auto auto;text-align:right;font-variant-numeric:tabular-nums;row-gap:.1em}
 .big.two .tl{text-align:left}
 .big.two .rs{grid-column:1;justify-self:end}
-.big{font-size:1em;line-height:1.15;font-weight:800;line-height:1;letter-spacing:-.01em;white-space:nowrap}
+.big{font-size:1em;font-weight:800;line-height:1;letter-spacing:-.01em;white-space:nowrap}
 .ph{visibility:hidden;font-style:normal}
 .ans{display:inline-block;min-width:2.2ch;border-bottom:5px solid var(--blue);color:var(--blue)}
 .ans.ok{color:var(--green);border-color:var(--green)}.ans.no{color:var(--coral);border-color:var(--coral);text-decoration:line-through}
 .msg{min-height:2.6em;margin:calc(6px + 1.3em) 0 6px;line-height:1.3;font-weight:700;text-align:center}
 .msg.ok{color:var(--green)}.msg.bad{color:var(--coral)}
 .clock{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:15px;color:var(--muted)}
-.clock b{font:800 24px "Baloo 2",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.clock b{font:800 20px "Baloo 2",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .sel{font:800 16px Nunito,sans-serif;min-height:44px;min-width:4.2em;padding:6px 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.pair{display:inline-flex;align-items:center;gap:8px}.sel:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.dnote{text-align:center;margin:-4px 0 10px;font-size:14px;font-weight:700;color:var(--muted)}
-.dnote:empty{display:none}.nw{white-space:nowrap}
-.arena{height:clamp(150px,min(36vw,27vh),360px)}.fighter{width:clamp(70px,min(22%,13vh),200px)}.key{min-height:clamp(34px,7.6vh,66px)}.road{margin:5px 0}.clock b{font-size:20px}
 .sets{margin-top:12px;padding-top:12px;border-top:2px dashed var(--line)}
-.lay button{min-height:38px;padding:6px 12px;font-size:14px}
 .col{display:inline-grid;grid-template-columns:auto auto;column-gap:.25em;font-size:1em;font-weight:800;line-height:1.08;text-align:right;font-variant-numeric:tabular-nums;font-family:"Baloo 2",sans-serif}
 .col .rule{grid-column:1/-1;height:5px;background:var(--ink);border-radius:3px;margin:4px 0}
 .col .ans{border:0;justify-self:end}
@@ -142,7 +133,6 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 .pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .key{min-height:clamp(34px,7.6vh,66px);font-size:clamp(22px,4.4vh,32px);line-height:1;padding:0;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:800;cursor:pointer}
 .key:active{transform:translateY(2px)}
-.key.go{background:var(--green);color:#fff;border-color:transparent}
 .key.del{font-size:22px}
 .key.nevim{grid-column:1/-1;font-size:clamp(18px,3.4vh,24px);background:var(--coral);color:#fff;border-color:transparent}
 .snow{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -181,7 +171,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 .note{font-size:13px;color:var(--muted);text-align:center;margin-top:18px}
 @media(prefers-reduced-motion:reduce){.yes,.shake,.pop,.say{animation:none}.snow{display:none}.hp i{transition:none}}
 @media(max-width:760px){.play{grid-template-columns:minmax(0,1fr)}.play .panel:last-child{order:-1}.bar{width:46%}.bar b{font-size:13px}.arena{height:clamp(190px,52vw,300px)}.intro{top:18%;gap:8px;width:min(52%,320px)}.yes{min-height:40px}}
-@media(max-width:420px){.seg button{padding:8px 9px;font-size:14px}.ops button{width:40px}.key{min-height:52px}}
+@media(max-width:420px){.seg button{padding:8px 9px;font-size:14px}.key{min-height:52px}}
 </style>
 </head>
 <body>
@@ -222,7 +212,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
     <div class="panel">
       <div class="clock"><span>Tento příklad <b id="tq">0 s</b></span><span>Souboj <b id="tf">0:00</b></span></div>
       <p class="msg" id="msg" aria-live="polite"></p>
-            <div class="meta"><span id="streak"></span></div>
+      <div class="meta"><span id="streak"></span></div>
       <div class="sets">
       <div class="setg">
         <span class="pair"><label for="lay">Příklad</label><select class="sel" id="lay"><option value="v">Pod sebou</option><option value="h">Vedle sebe</option></select></span>
@@ -280,13 +270,12 @@ async function cloudInit(){try{
 const dg=k=>{const v=+ST.get(k);return v>=1&&v<=9?Math.floor(v):1};
 const pref=()=>{try{const l=ST.get('kp-lay');return{lay:l==='v'?'v':'h',d1:dg('kp-d1'),d2:dg('kp-d2')}}catch(e){return{lay:'h',d1:1,d2:1}}};
 const savePref=()=>{try{ST.set('kp-lay',S.lay);ST.set('kp-d1',S.d1);ST.set('kp-d2',S.d2)}catch(e){}};
-const fresh=()=>({...pref(),...(S?{lay:S.lay,d1:S.d1,d2:S.d2}:{}),v:4,started:false,m:S&&MONS[S.m]?S.m:0,mhp:MONS[S&&MONS[S.m]?S.m:0].hp,hhp:HERO_HP,streak:0,stars:S&&Array.isArray(S.stars)?S.stars:[],q:null,ans:'',rec:{q:0,ok1:0,fix:0,nev:0,err:0},logged:false,heroSad:false,monSad:false,iceHero:[],iceMon:[],qt:0,ft:0,tt:0,stats:{'+':[0,0,0],'-':[0,0,0],'*':[0,0,0],'/':[0,0,0]}});
+const fresh=()=>({...pref(),...(S?{lay:S.lay,d1:S.d1,d2:S.d2}:{}),started:false,m:S&&MONS[S.m]?S.m:0,mhp:MONS[S&&MONS[S.m]?S.m:0].hp,hhp:HERO_HP,streak:0,stars:S&&Array.isArray(S.stars)?S.stars:[],q:null,ans:'',rec:{q:0,ok1:0,fix:0,nev:0},heroSad:false,monSad:false,iceHero:[],iceMon:[],qt:0,ft:0});
 
 const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
 const R10=n=>r(10**(n-1),10**n-1);
-const digs=x=>String(x).split('').reverse().map(Number);
 function gen(){
   const op=pick(MONS[S.m].o),d1=S.d1||1,d2=Math.min(S.d2||1,d1,op==='*'&&MONS[S.m].f==='rock'?2:9);
   let a=R10(d1),b=R10(d2);
@@ -311,7 +300,6 @@ function monSVG(m,sad,legs){
   if(m.f==='bub'){extra=`<circle cx="100" cy="34" r="9" fill="none" stroke="${c}" stroke-width="3"/><circle cx="112" cy="16" r="5" fill="none" stroke="${c}" stroke-width="3"/><circle cx="18" cy="40" r="6" fill="none" stroke="${c}" stroke-width="3"/>`}
   if(m.f==='rock'){body=`<path d="M12 122 L18 66 L44 40 L84 42 L106 72 L108 122Z" fill="${c}"/><path d="M30 100 L44 92 M80 98 L92 106" stroke="${sh}" stroke-width="4"/>`}
   if(m.f==='half'){body=`<path d="M14 120 Q10 50 57 40 L57 128 Q32 128 14 120Z" fill="${c}"/><path d="M63 40 Q110 50 106 120 Q88 128 63 128Z" fill="${c}"/>`;extra=`<circle cx="60" cy="12" r="4.5" fill="${sh}"/><rect x="48" y="20" width="24" height="5" rx="2.5" fill="${sh}"/><circle cx="60" cy="33" r="4.5" fill="${sh}"/>`}
-  if(m.f==='boss'){ne=3;extra=`<path d="M34 48 L38 22 L50 36 L60 16 L70 36 L82 22 L86 48Z" fill="#ffc93c" stroke="#c8941a" stroke-width="2"/>`}
   return `<svg viewBox="0 0 120 140" role="img" aria-label="${m.n}"${legs?' class="legs"':''}><ellipse cx="60" cy="132" rx="46" ry="7" fill="#000" opacity=".18"/>${legs?`<g class="lg lg1"><path d="M44 104 V130" stroke="${sh}" stroke-width="7" stroke-linecap="round"/><ellipse cx="50" cy="132" rx="11" ry="6" fill="${sh}"/></g><g class="lg lg2"><path d="M76 104 V130" stroke="${sh}" stroke-width="7" stroke-linecap="round"/><ellipse cx="82" cy="132" rx="11" ry="6" fill="${sh}"/></g>`:''}<g class="bd">${extra}${body}<path d="M30 112 Q60 124 90 112 Q86 126 60 128 Q34 126 30 112Z" fill="#000" opacity=".12"/><ellipse cx="44" cy="58" rx="12" ry="6" fill="#fff" opacity=".3" transform="rotate(-25 44 58)"/>${eyes(ne)}<path d="${sad?'M46 104 Q60 92 74 104':'M44 96 Q60 112 76 96'}" stroke="#1d2330" stroke-width="4" fill="none" stroke-linecap="round"/><path d="${sad?'M36 54 L52 48 M84 54 L68 48':'M36 52 Q44 46 52 50 M84 52 Q76 46 68 50'}" stroke="#1d2330" stroke-width="4" fill="none" stroke-linecap="round"/>${sad?'':'<ellipse cx="38" cy="92" rx="7" ry="4" fill="#ff8fb1" opacity=".55"/><ellipse cx="82" cy="92" rx="7" ry="4" fill="#ff8fb1" opacity=".55"/>'}${iceSVG(S.iceMon)}</g></svg>`;
 }
 const heroSVG=(sad,give)=>{const stick=`<path d="M86 112 L106 84" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><circle cx="108" cy="80" r="6.5" fill="#ffd9b8"/><path d="M101 77 Q108 64 115 77Z" fill="#e8453c"/><circle cx="108" cy="66" r="2.6" fill="#ffc93c"/>`;return `<svg viewBox="0 0 120 150" role="img" aria-label="Šašek"><ellipse cx="58" cy="144" rx="40" ry="6" fill="#000" opacity=".18"/><path d="M26 142 Q30 92 58 86 L58 142Z" fill="#e8453c"/><path d="M58 86 Q86 92 90 142 L58 142Z" fill="#ffc93c"/><circle cx="58" cy="108" r="3.5" fill="#7a4fd6"/><circle cx="58" cy="121" r="3.5" fill="#7a4fd6"/><circle cx="58" cy="134" r="3.5" fill="#7a4fd6"/><path d="M32 90 L38 101 L45 91 L51 102 L58 92 L65 102 L71 91 L78 101 L84 90 Q58 82 32 90Z" fill="#fff" stroke="#1d2330" stroke-width="1.5" stroke-linejoin="round"/><circle cx="58" cy="72" r="22" fill="#ffd9b8"/><circle cx="50" cy="72" r="3.5" fill="#1d2330"/><circle cx="66" cy="72" r="3.5" fill="#1d2330"/><circle cx="58" cy="78" r="4" fill="#e8453c"/><path d="${sad?'M50 89 Q58 82 66 89':'M48 83 Q58 93 68 83'}" stroke="#1d2330" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="44" cy="80" r="4" fill="#ff8a8a" opacity=".6"/><circle cx="72" cy="80" r="4" fill="#ff8a8a" opacity=".6"/><path d="M38 58 C32 40 20 32 9 41 C21 39 31 47 47 55Z" fill="#e8453c"/><path d="M70 55 C85 46 99 38 110 46 C98 46 88 51 80 58Z" fill="#e8453c"/><path d="M45 55 C46 32 55 16 60 9 C64 26 67 40 71 55Z" fill="#ffc93c"/><path d="M34 60 Q58 48 82 60 Q58 67 34 60Z" fill="#7a4fd6"/><circle cx="9" cy="43" r="5" fill="#ffc93c" stroke="#c8941a" stroke-width="1.5"/><circle cx="60" cy="8" r="5" fill="#e8453c" stroke="#a52a22" stroke-width="1.5"/><circle cx="110" cy="47" r="5" fill="#ffc93c" stroke="#c8941a" stroke-width="1.5"/>${give?`<g class="wdrop">${stick}</g>${iceSVG(S.iceHero)}<g class="arms"><path d="M38 106 Q28 86 24 62" stroke="#e8453c" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="23" cy="55" r="8" fill="#ffd9b8"/><path d="M78 106 Q88 86 92 62" stroke="#ffc93c" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="93" cy="55" r="8" fill="#ffd9b8"/></g>`:`${stick}<circle cx="86" cy="112" r="8" fill="#ffd9b8"/>${iceSVG(S.iceHero)}`}</svg>`};
@@ -351,7 +339,8 @@ function render(){
   best();
   $('road').innerHTML=MONS.map((x,i)=>`<button type="button" class="stop${i===S.m?' now':''}" data-i="${i}" aria-pressed="${i===S.m}" title="Koulovat s bručounem ${x.n} (${x.t})"><span class="dot" style="background:${x.c}">${i+1}</span>${x.n}<span class="sg" aria-label="${x.t}">${x.s}</span><span class="st">${S.stars[i]?S.stars[i]+'★':''}</span></button>`).join('');
 }
-function save(){try{ST.set('kp-state',JSON.stringify(S))}catch(e){}}
+// ukládá se jen vybraný bručoun; rozehraná sada se po znovunačtení nezachovává
+function save(){try{ST.set('kp-state',JSON.stringify({m:S.m}))}catch(e){}}
 
 function say(id){const A=$('arena'),[x,y]=pt($(id),id==='hero'?.95:.1,.18),b=document.createElement('div');b.className='say';b.textContent=pick(['Bŕŕŕ!','Bŕŕŕŕ!','Bŕŕŕ, zima!','Bŕŕŕŕŕ!']);b.style.left=Math.max(70,Math.min(A.clientWidth-70,x))+'px';b.style.top=Math.max(48,y)+'px';A.appendChild(b);setTimeout(()=>b.remove(),1300)}
 function pop(txt,side,good){const p=document.createElement('div');p.className='pop'+(good?' g':'');p.textContent=txt;p.style[side]='16%';$('arena').appendChild(p);setTimeout(()=>p.remove(),950)}
@@ -391,8 +380,8 @@ function submit(gu){
   if(busy||(!gu&&S.ans===''))return;
   busy=true;
   const q=S.q,good=!gu&&S.ans.replace(/^0+(?=\d)/,'')===String(q.res);
-  const R=S.rec||(S.rec={q:0,ok1:0,fix:0,nev:0,err:0});
-  if(gu){R.q++;R.nev++}else if(good){R.q++;if(S.miss)R.fix++;else R.ok1++}else{R.err++;S.miss=true}
+  const R=S.rec;
+  if(gu){R.q++;R.nev++}else if(good){R.q++;if(S.miss)R.fix++;else R.ok1++}else S.miss=true
   if(gu){S.ans=String(q.res);S.red=false;render()}
   else $('task').querySelector('.ans').classList.add(good?'ok':'no');
   let anim,after;
@@ -433,7 +422,7 @@ function runAway(){busy=true;const el=$('mon');msg(`${MONS[S.m].n} se ti klaní.
   // poražený bručoun se nejdřív ukloní šaškovi, pak odejde
   el.dataset.anim='1';el.classList.add('bow');setTimeout(()=>{el.classList.remove('bow');walk(true,()=>{S.iceMon=[];save();busy=false;msg(`${MONS[S.m].n} odešel!`,'ok');win()})},RM?0:1500)}
 const chyb=n=>n+' '+(n===1?'chyba':n>=2&&n<=4?'chyby':'chyb');
-function newFight(){PEND={};S.rec={q:0,ok1:0,fix:0,nev:0,err:0};S.logged=false;S.cfg={m:S.m,lay:layNow(),d1:S.d1,d2:S.d2}}
+function newFight(){PEND={};S.rec={q:0,ok1:0,fix:0,nev:0}}
 // ohňostroj: malý po dohrané sadě, velký při zařazení mezi 5 nejlepších
 function fireworks(big){
   if(RM)return;
@@ -456,11 +445,11 @@ function fireworks(big){
   requestAnimationFrame(step);
 }
 function win(){
-  const R=S.rec||{q:0,ok1:0,fix:0,nev:0},s=R.ok1;S.stars[S.m]=Math.max(S.stars[S.m]||0,s);saveStars();
-  trainCommit();addSet('Dokončeno');const top=logGame('Dokončeno');fireworks(!!top);
+  const R=S.rec,s=R.ok1;S.stars[S.m]=Math.max(S.stars[S.m]||0,s);saveStars();
+  trainCommit();addSet();const top=logGame();fireworks(!!top);
   modal(`<h2>${MONS[S.m].n} odešel!</h2><div class="st">${s}★/${R.q}</div>${top?'<p><b>Nový výsledek mezi 5 nejlepšími!</b></p>':''}<p>Napoprvé ${R.ok1}, opraveno ${R.fix}, ${R.nev?'NEVÍM '+chyb(R.nev):'bez chyby'}.</p><p>Souboj trval ${mmss(S.ft)}, průměrně ${secs(S.ft/Math.max(1,R.q))} na 1 příklad.</p><button class="btn" id="mNext">NOVÁ HRA</button>`);
   // další bručoun nepřichází sám: hráč si ho vybere v řádku nebo zase klikne na Ano
-  $('mNext').onclick=()=>{const st=S.stars;S=fresh();S.stars=st;S.gone=false;close();busy=true;walk(false,()=>{busy=false;ask();render();save()})};
+  $('mNext').onclick=()=>{S=fresh();S.gone=false;close();busy=true;walk(false,()=>{busy=false;ask();render();save()})};
   save();
 }
 function lose(){
@@ -471,8 +460,8 @@ function lose(){
   setTimeout(()=>{S.overReady=true;render();save()},RM?0:1500);
 }
 function ask(){S.started=false;S.heroSad=S.monSad=false;msg('Nastav příklady a klikni na Ano u bručouna.')}
-function begin(){if(S.started)return;if(S.over){S=fresh()}S.started=true;if(!S.rec||!S.rec.q)newFight();newQ();msg('Koulovačka začíná! Napiš výsledek a koule poletí.');render();save()}
-function close(){$('modal').classList.remove('on');newQ();if(S.started){S.heroSad=S.monSad=false;msg(`Koulovačka pokračuje! Na řadě je ${MONS[S.m].n}.`)}else ask();render();save()}
+function begin(){if(S.started)return;if(S.over){S=fresh()}S.started=true;newFight();newQ();msg('Koulovačka začíná! Napiš výsledek a koule poletí.');render();save()}
+function close(){$('modal').classList.remove('on');newQ();ask();render();save()}
 
 function press(k){
   if(busy||!S.started||$('modal').classList.contains('on'))return;
@@ -533,9 +522,9 @@ $('hero').addEventListener('dblclick',resetDlg);
 const getStars=()=>{try{const a=JSON.parse(ST.get('kp-stars')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
 const saveStars=()=>{try{ST.set('kp-stars',JSON.stringify(S.stars))}catch(e){}};
 const getSets=()=>{try{const a=JSON.parse(ST.get('kp-sets')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
-function addSet(stav){const R=S.rec;if(!R||!R.q)return;const old=from10();
+function addSet(){const R=S.rec;if(!R||!R.q)return;const old=from10();
   const A=getSets().filter(e=>dayKey(new Date(e.t))>=old);
-  A.push({t:Date.now(),stav,m:S.m,lay:layNow(),d1:S.d1,d2:S.d2,q:R.q,ok1:R.ok1,fix:R.fix,nev:R.nev,tt:S.ft});
+  A.push({t:Date.now(),m:S.m,lay:layNow(),d1:S.d1,d2:S.d2,q:R.q,ok1:R.ok1,fix:R.fix,nev:R.nev,tt:S.ft});
   try{ST.set('kp-sets',JSON.stringify(A))}catch(e){}}
 const CIL=10*60000; // denní cíl: 10 minut
 const durM=ms=>ms<60000?Math.round(ms/1000)+' s':ms<3600000?Math.round(ms/60000)+' min':Math.floor(ms/3600000)+' h '+Math.round(ms%3600000/60000)+' min';
@@ -549,7 +538,7 @@ function trainReport(){
   const total=perDay.reduce((a,b)=>a+b,0),active=perDay.filter(x=>x>=60000).length;
   // hodnotí se dny od začátku; dnešek jen když už splnil cíl (rozehraný den nemůže zhoršit hodnocení)
   const today=perDay[9],J=D.map((d,i)=>i<9&&d>=from||i===9&&today>=CIL?perDay[i]:null).filter(x=>x!=null),NJ=J.length,totJ=J.reduce((a,b)=>a+b,0),actJ=J.filter(x=>x>=60000).length;
-  const sets=getSets().filter(e=>dayKey(new Date(e.t))>=from&&MONS[e.m]&&e.stav==='Dokončeno').sort((a,b)=>a.t-b.t);
+  const sets=getSets().filter(e=>dayKey(new Date(e.t))>=from&&MONS[e.m]).sort((a,b)=>a.t-b.t);
   // každá náročnost (bručoun + číslice + zápis) se hodnotí zvlášť, aby se lehké a těžké příklady nemíchaly
   const combos=Object.entries(T).map(([k,o])=>{const p=k.split('|');return{m:+p[0].slice(1),lay:p[1],d1:+p[2],d2:+p[3],ms:D.reduce((a,d)=>a+(o[d]||0),0)}}).filter(c=>MONS[c.m]&&c.ms>0);
   const lvl=combos.map(c=>{const ss=sets.filter(e=>e.m===c.m&&gkey(e)===gkey(c)),q=ss.reduce((a,e)=>a+e.q,0),ok=ss.reduce((a,e)=>a+e.ok1,0),nev=ss.reduce((a,e)=>a+e.nev,0),tt=ss.reduce((a,e)=>a+e.tt,0);
@@ -611,19 +600,17 @@ $('helpb').onclick=()=>{if(busy||$('modal').classList.contains('on'))return;
   $('mHelpOk').onclick=()=>$('modal').classList.remove('on')};
 
 const getLog=()=>{try{const l=JSON.parse(ST.get('kp-log')||'[]');return Array.isArray(l)?l:[]}catch(e){return[]}};
-function logGame(stav){
-  const R=S.rec;if(S.logged||!R||!R.q)return;
-  if(stav==='Hra zrušena'&&R.q<=1)return;
-  if(stav!=='Dokončeno')return;
-  S.logged=true;const c={m:S.m,lay:layNow(),d1:S.d1,d2:S.d2,...(S.cfg&&S.cfg.m!=null?S.cfg:{})};delete c.ops;
-  const L=getLog();const now=Date.now();L.push({t:now,stav,...c,tt:S.ft,q:R.q,ok1:R.ok1,fix:R.fix,nev:R.nev,err:R.err});
+// zapisuje se jen dohraná sada (bručoun odešel)
+function logGame(){
+  const R=S.rec;if(!R||!R.q)return;
+  const L=getLog();const now=Date.now();L.push({t:now,m:S.m,lay:layNow(),d1:S.d1,d2:S.d2,tt:S.ft,q:R.q,ok1:R.ok1,fix:R.fix,nev:R.nev});
   const P=prune(L);try{ST.set('kp-log',JSON.stringify(P))}catch(e){}
   return P.some(e=>e.t===now);
 }
-const rank=(a,b)=>(a.stav!=='Dokončeno')-(b.stav!=='Dokončeno')||(a.nev>0)-(b.nev>0)||a.tt/a.q-b.tt/b.q;
+const rank=(a,b)=>(a.nev>0)-(b.nev>0)||a.tt/a.q-b.tt/b.q;
 function best(){
   const LY=layNow(),k=gkey({m:S.m,lay:LY,d1:S.d1,d2:S.d2});
-  const A=getLog().filter(e=>e.stav==='Dokončeno'&&gkey(e)===k),L=A.slice().sort(rank).slice(0,5),nt=Math.max(0,...A.map(e=>e.t));
+  const A=getLog().filter(e=>gkey(e)===k),L=A.slice().sort(rank).slice(0,5),nt=Math.max(0,...A.map(e=>e.t));
   const kdy=t=>{const d=new Date(t);return d.toLocaleDateString('cs-CZ',{day:'numeric',month:'numeric'})+' '+d.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'})};
   $('best').innerHTML=`<h4>Nejlepší výsledky</h4>`+(L.length?`<table><tr><th>#</th><th>Kdy</th><th>Hodnocení</th><th>Chyby</th><th>Na příklad</th></tr>${L.map((e,i)=>`<tr${e.t===nt?' class="nw1" title="Poslední výsledek"':''}><td>${i+1}.</td><td>${kdy(e.t)}</td><td class="hv">${e.ok1}★/${e.q}</td><td${e.nev?' class="ch"':''}>${e.nev?chyb(e.nev):'bez chyby'}</td><td>${secs(e.tt/e.q)}</td></tr>`).join('')}</table>`:'<p>Zatím žádný výsledek.</p>')+trainHTML(k);
 }
@@ -635,9 +622,7 @@ const from10=()=>{const n=new Date();return dayKey(new Date(n.getFullYear(),n.ge
 function trainTrim(T){const old=from10();let ch=false;Object.keys(T).forEach(k=>{const o=T[k];Object.keys(o).forEach(d=>{if(d<old){delete o[d];ch=true}});if(!Object.keys(o).length){delete T[k];ch=true}});return ch}
 const getTrain=()=>{if(!TRN){try{TRN=JSON.parse(ST.get('kp-train')||'{}')||{}}catch(e){TRN={}}if(trainTrim(TRN))trDirty=true}return TRN};
 // začátek hodnocení = den první dohrané sady (po smazání výsledků se počítá znovu od nuly)
-function startDay(){const v=ST.get('kp-start');if(/^\d{4}-\d\d-\d\d$/.test(v||''))return v;
-  const ds=[...Object.values(getTrain()).flatMap(o=>Object.keys(o)),...getSets().filter(e=>e.stav==='Dokončeno').map(e=>dayKey(new Date(e.t)))].sort();
-  if(ds.length){try{ST.set('kp-start',ds[0])}catch(e){}return ds[0]}return null}
+const startDay=()=>{const v=ST.get('kp-start');return/^\d{4}-\d\d-\d\d$/.test(v||'')?v:null};
 // dny, za které se hodnotí: od začátku, nejvýš posledních 10
 function evalDays(){const st=startDay(),n=new Date();if(!st)return[];return[...Array(10)].map((_,i)=>dayKey(new Date(n.getFullYear(),n.getMonth(),n.getDate()-9+i))).filter(d=>d>=st)}
 const zaDny=N=>N<=1?'dnes':N<5?`za poslední ${N} dny`:`za posledních ${N} dní`;
@@ -655,7 +640,7 @@ function trainHTML(k){
   const lastTxt=(last===dayKey(now)?'dnes, ':'')+da+'. '+mo+'. '+y;
   return `<div class="trn"><span>Trénink ${zaDny(N)} <b>${dur(sum)}</b></span>${N>1?`<span>Průměr na den <b>${dur(sum/N)}</b></span>`:''}<span>Naposledy trénoval/a <b>${lastTxt} · ${dur(o[last])}</b></span></div>`;
 }
-const gkey=e=>[e.m!=null?'m'+e.m:e.ops,e.lay,e.d1,e.d2].join('|');
+const gkey=e=>['m'+e.m,e.lay,e.d1,e.d2].join('|');
 function prune(L){const G={};L.forEach(e=>(G[gkey(e)]=G[gkey(e)]||[]).push(e));let out=[];Object.values(G).forEach(g=>{out=out.concat(g.slice().sort(rank).slice(0,5))});return out.sort((a,b)=>a.t-b.t)}
 const CIF=[,'jednociferné','dvouciferné','trojciferné','čtyřciferné','pěticiferné','šesticiferné','sedmiciferné','osmiciferné','devíticiferné'];
 document.addEventListener('keydown',e=>{
@@ -668,28 +653,19 @@ document.addEventListener('keydown',e=>{
 
 function start(data){
   S=fresh();
+  // znovunačtení stránky = rozehraná sada se zrušila a nikam se nezapisuje; pamatuje se jen bručoun, hvězdičky a nastavení
   let saved=data&&data.m!=null?data:null;
   if(!saved){try{saved=JSON.parse(ST.get('kp-state')||'null')}catch(e){}}
-  if(saved&&saved.stats&&(saved.v||0)<3){
-    // starší uložení: v1 = 5 bručounů bez Půlíka, v2 = Mlhoš, Kapalín, Trnatka, Půlík, Bublinec, Šutrák
-    const map=!saved.stats['/']?[0,1,3,2,5]:[0,1,3,4,2,5];
-    saved.stats['/']=saved.stats['/']||[0,0,0];
-    if(map[saved.m]!=null)saved.m=map[saved.m];
-    if(Array.isArray(saved.stars)){const st=[];saved.stars.forEach((x,i)=>{if(map[i]!=null)st[map[i]]=x});saved.stars=st}
-    saved.v=3}
-  if(saved&&saved.stats&&(saved.v||0)<4){saved.mhp=MONS[saved.m]?MONS[saved.m].hp:15;saved.rec={q:0,ok1:0,fix:0,nev:0,err:0};saved.ft=0;saved.logged=false;saved.cfg=null;saved.stars=[];saved.v=4}
-  // znovunačtení stránky = rozehraná hra se zrušila a nikam se nezapisuje; pamatuje se jen bručoun, hvězdičky a nastavení
-  if(saved&&MONS[saved.m]&&saved.stats){S.m=saved.m;if(Array.isArray(saved.stars))S.stars=saved.stars;S=fresh()}
+  if(saved&&MONS[saved.m])S.m=saved.m;
+  S.stars=getStars();S=fresh();
   const p0=pref();S.lay=p0.lay;S.d1=p0.d1;S.d2=p0.d2;
-  if(ST.get('kp-stars')!=null)S.stars=getStars();else saveStars();
-  newQ();flowers();ask();save();
-  render();
+  newQ();flowers();ask();save();render();
 }
 let taskW=0;const roTask=new ResizeObserver(()=>{const w=$('task').clientWidth;if(S&&S.q&&w!==taskW){taskW=w;render()}});roTask.observe($('task'));let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(S&&S.q&&!$('mon').dataset.anim)render()},150)});
 let lastT=Date.now();
 const ticker=setInterval(()=>{const n=Date.now(),dt=Math.min(n-lastT,1000);lastT=n;if(!S||!S.started||document.hidden||$('modal').classList.contains('on'))return;S.qt+=dt;
   // nečinnost: bez stisku klávesy se do souboje a tréninku počítá nejvýš 60 s
-  S.idle=(S.idle||0)+dt;if(S.idle<=IDLE){S.ft+=dt;S.tt+=dt;trainAdd(dt)}else if(!S.idleMsg){S.idleMsg=true;msg('Stopky souboje stojí, dlouho se nic neděje. Napiš výsledek a pokračuj.','bad')}
+  S.idle=(S.idle||0)+dt;if(S.idle<=IDLE){S.ft+=dt;trainAdd(dt)}else if(!S.idleMsg){S.idleMsg=true;msg('Stopky souboje stojí, dlouho se nic neděje. Napiš výsledek a pokračuj.','bad')}
   clock()},200);
 const IDLE=60000;
 window.claude?.hot?.snapshot?.(()=>S);

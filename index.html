@@ -108,7 +108,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 .stop .sg{font:800 20px "Baloo 2",sans-serif;line-height:1;min-width:1.1em;text-align:center}
 @media(max-width:700px){.road{flex-wrap:wrap}.road .stop{flex:1 1 30%}}
 .stop{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:30px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px}
-.stop .dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px}
+.stop .dot{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px}
 .stop.now{border-color:var(--ink)}
 .stop .st{color:var(--sun);letter-spacing:1px}
 .play{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:stretch}
@@ -180,7 +180,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 .box .btn{background:var(--blue);margin:6px 4px 0;padding:8px 18px}
 .note{font-size:13px;color:var(--muted);text-align:center;margin-top:18px}
 @media(prefers-reduced-motion:reduce){.yes,.shake,.pop,.say{animation:none}.snow{display:none}.hp i{transition:none}}
-@media(max-width:760px){.play{grid-template-columns:minmax(0,1fr)}.play .panel:last-child{order:-1}.bar{width:46%}.bar b{font-size:13px}}
+@media(max-width:760px){.play{grid-template-columns:minmax(0,1fr)}.play .panel:last-child{order:-1}.bar{width:46%}.bar b{font-size:13px}.arena{height:clamp(190px,52vw,300px)}.intro{top:18%;gap:8px;width:min(52%,320px)}.yes{min-height:40px}}
 @media(max-width:420px){.seg button{padding:8px 9px;font-size:14px}.ops button{width:40px}.key{min-height:52px}}
 </style>
 </head>
@@ -239,7 +239,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
       <div class="pad" id="pad"></div>
     </div>
   </div>
-  <p class="note">Stačí napsat výsledek, hra ho zkontroluje sama. Na klávesnici: číslice, Backspace, Esc smaže vše. Postup se ukládá v tomto prohlížeči.</p>
+  <p class="note">Stačí napsat výsledek, hra ho zkontroluje sama. Na klávesnici: číslice, Backspace, Esc smaže vše. Výsledky a trénink se ukládají v tomto prohlížeči, a když je hra spuštěná v Claude, i do cloudu.</p>
 </div>
 
 <div class="modal" id="modal"><div class="box" id="box"></div></div>
@@ -268,6 +268,8 @@ async function cloudInit(){try{
   const ref=db.collection('data/users/'+id).doc('kp');
   const snap=await Promise.race([ref.get(),new Promise((_,no)=>setTimeout(()=>no('cas'),10000))]);
   if(snap.exists){const d=snap.data()||{};SYNC.forEach(k=>{if(typeof d[k]==='string'&&!(touched&&PREFK.includes(k))){MEM[k]=d[k];try{localStorage.setItem(k,d[k])}catch(e){}}});
+    // čas tréninku: načíst znovu z cloudu a přičíst to, co tu mezitím přibylo (u každého dne platí větší hodnota)
+    if(typeof d['kp-train']==='string'){const loc=TRN;TRN=null;const T=getTrain();if(loc)Object.keys(loc).forEach(k=>{const o=T[k]=T[k]||{};Object.keys(loc[k]).forEach(dd=>{o[dd]=Math.max(o[dd]||0,loc[k][dd])})});trDirty=true}
     CREF=ref;
     try{const th=ST.get('kp-theme');if(th==='light'||th==='dark'){document.documentElement.dataset.theme=th;showTheme()}}catch(e){}
     if(touched)cloudSave();
@@ -486,20 +488,21 @@ $('pad').innerHTML=['1','2','3','4','5','6','7','8','9','clr','0','del','nevim']
 $('pad').onclick=e=>{const b=e.target.closest('.key');if(b)press(b.dataset.k)};
 $('yes').onclick=begin;
 // pojistka: rozehranou sadu nejde zrušit jedním omylem; když se zruší, zapíše se do Tréninku jako nedohraná
-function quitAsk(go,undo){const R=S.rec;
+// rec=false: porušení pravidel (přepnutí bručouna), hra končí a sada se nikam nezapisuje
+function quitAsk(go,undo,rec=true){const R=S.rec;
   if(!S.started||!R||!R.q||$('modal').classList.contains('on')){go();return}
-  modal(`<h2>Ukončit sadu?</h2><p>Rozehraná sada (${R.q} z ${MONS[S.m].hp} příkladů) se nedokončí a v Tréninku se zapíše jako nedohraná.</p><button class="btn" id="qN">Hrát dál</button><button class="btn red" id="qY">Ukončit</button>`);
-  $('qY').onclick=()=>{$('modal').classList.remove('on');addSet('Nedohráno');go()};
+  modal(`<h2>Ukončit sadu?</h2><p>${rec?`Rozehraná sada (${R.q} z ${MONS[S.m].hp} příkladů) se nedokončí a v Tréninku se zapíše jako nedohraná.`:`Přepnutím na jiného bručouna hra skončí. Rozehraná sada (${R.q} z ${MONS[S.m].hp} příkladů) se nikam nezapíše.`}</p><button class="btn" id="qN">Hrát dál</button><button class="btn red" id="qY">Ukončit</button>`);
+  $('qY').onclick=()=>{$('modal').classList.remove('on');if(rec)addSet('Nedohráno');go()};
   $('qN').onclick=()=>{$('modal').classList.remove('on');undo&&undo()}}
 $('road').onclick=e=>{const b=e.target.closest('.stop');if(!b||busy)return;const i=+b.dataset.i;if(i===S.m||!MONS[i])return;
   quitAsk(()=>{
-  S.m=i;S.mhp=MONS[i].hp;S.ft=0;S.monSad=S.heroSad=false;S.iceHero=[];S.iceMon=[];S.gone=false;S.ans='';S.red=false;
-  if(S.over){S.over=false;S.overReady=false;S.hhp=HERO_HP}
-  newFight();newQ();render();save();
-  if(S.started){busy=true;msg(`Přichází ${MONS[i].n}!`);walk(false,()=>{busy=false;msg(`Koulovačka pokračuje! Na řadě je ${MONS[i].n}.`)})}
-  else msg(`Na louce čeká ${MONS[i].n} (${MONS[i].t}). Klikni na Ano u bručouna.`)})};
+  // přepnutí bručouna ukončí hru: nový bručoun přijde a čeká na Ano, šašek má zase všechny životy
+  const was=S.started;S.m=i;S=fresh();S.gone=false;newQ();ask();render();save();
+  if(was){busy=true;msg(`Hra skončila. Přichází ${MONS[i].n}!`,'bad');walk(false,()=>{busy=false;msg(`Na louce čeká ${MONS[i].n} (${MONS[i].t}). Klikni na Ano u bručouna.`)})}
+  else msg(`Na louce čeká ${MONS[i].n} (${MONS[i].t}). Klikni na Ano u bručouna.`)},null,false)};
 $('d1').innerHTML=$('d2').innerHTML=[1,2,3,4,5,6,7,8,9].map(v=>`<option value="${v}">${v}</option>`).join('');
-function changed(){touched=true;savePref();const was=S.started||S.over;if(was){S=fresh();begin();msg('Nastavení se změnilo, začíná nová sada.','bad')}else newQ();render();save()}
+// změna nastavení vždy znamená novou sadu (s novou náročností se nesmí míchat starý postup)
+function changed(){touched=true;savePref();const was=S.started||S.over;S=fresh();if(was){begin();msg('Nastavení se změnilo, začíná nová sada.','bad')}else newQ();render();save()}
 $('d1').onchange=()=>{if(busy){render();return}const v=+$('d1').value;quitAsk(()=>{S.d1=v;if(S.d2>S.d1)S.d2=S.d1;changed()},render)};
 $('d2').onchange=()=>{if(busy){render();return}const v=+$('d2').value;quitAsk(()=>{S.d2=v;changed()},render)};
 $('lay').onchange=()=>{if(busy||isDiv()){$('lay').value=layNow();return}const v=$('lay').value;quitAsk(()=>{S.lay=v;changed()},render)};
@@ -594,6 +597,7 @@ $('helpb').onclick=()=>{if(busy||$('modal').classList.contains('on'))return;
 <li>Když se spleteš, bručoun hodí kouli na šaška. Výsledek oprav a zkus to znovu.</li>
 <li>Tlačítko <b>NEVÍM</b> ukáže výsledek, ale šašek přijde o život a příklad se počítá jako chyba.</li>
 <li>S každým bručounem počítáš <b>15 příkladů</b>. Za každý příklad spočítaný napoprvé dostaneš <b>hvězdičku</b>, třeba 9★/15. Šašek má 5 životů.</li>
+<li>Když uprostřed sady přepneš na jiného bručouna nebo hru zavřeš, sada skončí a nikam se nezapíše.</li>
 </ol><button class="btn" id="mHelpOk">Rozumím</button>`);
   $('mHelpOk').onclick=()=>$('modal').classList.remove('on')};
 
@@ -655,12 +659,10 @@ function start(data){
     if(Array.isArray(saved.stars)){const st=[];saved.stars.forEach((x,i)=>{if(map[i]!=null)st[map[i]]=x});saved.stars=st}
     saved.v=3}
   if(saved&&saved.stats&&(saved.v||0)<4){saved.mhp=MONS[saved.m]?MONS[saved.m].hp:15;saved.rec={q:0,ok1:0,fix:0,nev:0,err:0};saved.ft=0;saved.logged=false;saved.cfg=null;saved.stars=[];saved.v=4}
-  if(saved&&MONS[saved.m]&&saved.stats){S=Object.assign(fresh(),saved);S.mhp=Math.min(S.mhp,MONS[S.m].hp);S.gone=false}
-  // hra zavřená během poklony / odchodu bručouna: souboj začne znovu, aby se nezasekl na 0
-  if(S.mhp<=0){S.mhp=MONS[S.m].hp;S.rec={q:0,ok1:0,fix:0,nev:0,err:0};S.ft=0;S.logged=false;S.cfg=null;S.iceMon=[];S.monSad=false}
-  if(!S.q||!MONS[S.m].o.includes(S.q.op))newQ();
-  flowers();
-  const p0=pref();S.lay=p0.lay;S.d1=p0.d1;S.d2=p0.d2;ask();
+  // znovunačtení stránky = rozehraná hra se zrušila a nikam se nezapisuje; pamatuje se jen bručoun, hvězdičky a nastavení
+  if(saved&&MONS[saved.m]&&saved.stats){S.m=saved.m;if(Array.isArray(saved.stars))S.stars=saved.stars;S=fresh()}
+  const p0=pref();S.lay=p0.lay;S.d1=p0.d1;S.d2=p0.d2;
+  newQ();flowers();ask();save();
   render();
 }
 let taskW=0;const roTask=new ResizeObserver(()=>{const w=$('task').clientWidth;if(S&&S.q&&w!==taskW){taskW=w;render()}});roTask.observe($('task'));let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(S&&S.q&&!$('mon').dataset.anim)render()},150)});

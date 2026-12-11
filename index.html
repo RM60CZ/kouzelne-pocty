@@ -160,7 +160,23 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 .pop{position:absolute;font:800 30px "Baloo 2",sans-serif;color:var(--coral);paint-order:stroke;-webkit-text-stroke:5px #fff;top:30%;animation:up .9s forwards;pointer-events:none}
 .pop.g{color:var(--green)}
 @keyframes up{to{transform:translateY(-40px);opacity:0}}
-.modal{position:fixed;inset:0;background:color-mix(in srgb,#000 45%,transparent);display:none;place-items:center;padding:16px;z-index:5}
+.modal{position:fixed;inset:0;background:color-mix(in srgb,#000 45%,transparent);display:none;place-items:center;padding:16px;z-index:9}
+/* přihlášení: Kdo hraje?, PIN, rodičovský režim */
+.gate{position:fixed;inset:0;z-index:8;background:var(--bg);display:none;place-items:center;padding:16px;overflow:auto}.gate.on{display:grid}
+.gbox{width:100%;max-width:560px;background:var(--card);border:3px solid var(--line);border-radius:24px;padding:24px;text-align:center}
+.gbox h2{font-size:32px;line-height:1.1;margin:0 0 6px}.gbox p{margin:6px 0}.gbox .tz{font-size:14px;color:var(--muted)}
+.gkids{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:16px 0}
+.gkid{font:800 22px "Baloo 2",sans-serif;min-height:72px;border-radius:18px;border:3px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.gkid:hover{border-color:var(--blue)}
+.gbtn{font:800 16px Nunito,sans-serif;min-height:44px;padding:6px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;margin:4px}
+.gbtn.go{background:var(--green);border-color:var(--green);color:#fff}.gbtn.red{border-color:var(--coral);color:var(--coral)}.gbtn:disabled{opacity:.4;cursor:default}
+.gbtn:focus-visible,.gkid:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.pinv{font:800 44px/1 "Baloo 2",sans-serif;letter-spacing:10px;min-height:56px;margin:10px 0}
+.gpad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:320px;margin:8px auto}.gpad .key{min-height:56px}
+.gin{font:800 20px Nunito,sans-serif;width:100%;max-width:320px;min-height:48px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-align:center;margin:4px 0}
+.gmsg{min-height:1.5em;font-weight:800;color:var(--coral)}.gmsg.ok{color:var(--green)}
+.glist{text-align:left;margin:12px 0;display:grid;gap:8px}.glist>div{border:2px solid var(--line);border-radius:14px;padding:8px 10px}.glist b{font-size:18px}
+.glink{background:none;border:0;color:var(--muted);font:700 14px Nunito,sans-serif;text-decoration:underline;cursor:pointer;margin-top:10px}
+.top .outb{margin-left:0;border-color:var(--muted);color:var(--muted)}.top .outb:hover{background:var(--muted);color:var(--bg)}.who{font-weight:800;font-size:18px}.mon,.gmon{touch-action:manipulation;user-select:none}.gmon{width:90px;margin:0 0 -8px auto}.gmon svg{width:100%;height:auto;display:block}
 .modal.on{display:grid}
 .box{background:var(--card);border-radius:24px;padding:24px;max-width:440px;width:100%;text-align:center;border:3px solid var(--line)}
 .box h2{font-size:36px;line-height:1.05;margin:0 0 8px}
@@ -182,6 +198,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
     <button class="endb listb helpb" id="helpb">Jak hrát?</button>
     <div class="seg themes" id="theme" role="group" aria-label="Vzhled"><button data-t="light" aria-label="Světlý režim" title="Světlý režim">☀️</button><button data-t="dark" aria-label="Tmavý režim" title="Tmavý režim">🌙</button></div>
     <button class="endb" id="endb">NOVÁ HRA</button>
+    <span class="who" id="who"></span><button class="endb outb" id="outb">Odhlásit</button>
   </div>
 
   <div class="arena" id="arena">
@@ -229,10 +246,11 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
       <div class="pad" id="pad"></div>
     </div>
   </div>
-  <p class="note">Stačí napsat výsledek, hra ho zkontroluje sama. Na klávesnici: číslice, Backspace, Esc smaže vše. Výsledky a trénink se ukládají v tomto prohlížeči, a když je hra spuštěná v Claude, i do cloudu.</p>
+  <p class="note">Stačí napsat výsledek, hra ho zkontroluje sama. Na klávesnici: číslice, Backspace, Esc smaže vše. Výsledky a trénink se ukládají v tomto zařízení, každému hráči zvlášť.</p>
 </div>
 
 <div class="modal" id="modal"><div class="box" id="box"></div></div>
+<div class="gate on" id="gate"><div class="gbox" id="gbox"></div></div>
 
 <script>
 {
@@ -248,25 +266,13 @@ const HERO_HP=5;
 const $=id=>document.getElementById(id);
 let S;
 
-const MEM={},SYNC=['kp-lay','kp-d1','kp-d2','kp-theme','kp-log','kp-train','kp-sets','kp-stars','kp-start'];let CREF=null,cT,touched=false;const PREFK=['kp-lay','kp-d1','kp-d2'];
-const ST={get(k){try{const v=localStorage.getItem(k);if(v!=null)return v}catch(e){}return k in MEM?MEM[k]:null},
-  set(k,v){v=String(v);MEM[k]=v;try{localStorage.setItem(k,v)}catch(e){}if(CREF&&SYNC.includes(k))cloudSave()}};
-function cloudSave(){clearTimeout(cT);cT=setTimeout(()=>{const d={};SYNC.forEach(k=>{const v=ST.get(k);if(v!=null)d[k]=v});CREF.set(d).catch(()=>{})},500)}
-async function cloudInit(){try{
-  const db=await window.claude?.use?.('db'),user=await window.claude?.use?.('user');if(!db||!user)return;
-  const id=await user.id();if(!id)return;
-  const ref=db.collection('data/users/'+id).doc('kp');
-  const snap=await Promise.race([ref.get(),new Promise((_,no)=>setTimeout(()=>no('cas'),10000))]);
-  if(snap.exists){const d=snap.data()||{};SYNC.forEach(k=>{if(typeof d[k]==='string'&&!(touched&&PREFK.includes(k))){MEM[k]=d[k];try{localStorage.setItem(k,d[k])}catch(e){}}});
-    // čas tréninku: platí verze z cloudu (i po smazání heslem na jiném zařízení), místní kopie se zahodí
-    if(typeof d['kp-train']==='string'){TRN=null;trDirty=false}
-    if(typeof d['kp-stars']==='string'&&S){S.stars=getStars();save();if(!$('mon').dataset.anim)render()}
-    CREF=ref;
-    try{const th=ST.get('kp-theme');if(th==='light'||th==='dark'){document.documentElement.dataset.theme=th;showTheme()}}catch(e){}
-    if(touched)cloudSave();
-    else if(S&&!S.started&&!busy){const p=pref();S.lay=p.lay;S.d1=p.d1;S.d2=p.d2;newQ();render();save()}
-  }else{CREF=ref;if(!(snap.metadata&&snap.metadata.fromCache))cloudSave()}
-}catch(e){}}
+// ===== ÚLOŽIŠTĚ: data každého dítěte zvlášť (klíč kp-<id>-...), nic se neposílá ven =====
+let CUR=null; // přihlášené dítě
+const KID=['kp-lay','kp-d1','kp-d2','kp-theme','kp-log','kp-train','kp-sets','kp-stars','kp-start','kp-state'];
+const MEM={},skey=k=>CUR&&KID.includes(k)?'kp-'+CUR+'-'+k.slice(3):k;
+const ST={get(k){k=skey(k);try{const v=localStorage.getItem(k);if(v!=null)return v}catch(e){}return k in MEM?MEM[k]:null},
+  set(k,v){k=skey(k);v=String(v);MEM[k]=v;try{localStorage.setItem(k,v)}catch(e){}}};
+const dropKeys=pre=>{Object.keys(MEM).forEach(k=>{if(k.startsWith(pre))delete MEM[k]});try{Object.keys(localStorage).forEach(k=>{if(k.startsWith(pre))localStorage.removeItem(k)})}catch(e){}};
 const dg=k=>{const v=+ST.get(k);return v>=1&&v<=9?Math.floor(v):1};
 const pref=()=>{try{const l=ST.get('kp-lay');return{lay:l==='v'?'v':'h',d1:dg('kp-d1'),d2:dg('kp-d2')}}catch(e){return{lay:'h',d1:1,d2:1}}};
 const savePref=()=>{try{ST.set('kp-lay',S.lay);ST.set('kp-d1',S.d1);ST.set('kp-d2',S.d2)}catch(e){}};
@@ -300,7 +306,7 @@ function monSVG(m,sad,legs){
   if(m.f==='bub'){extra=`<circle cx="100" cy="34" r="9" fill="none" stroke="${c}" stroke-width="3"/><circle cx="112" cy="16" r="5" fill="none" stroke="${c}" stroke-width="3"/><circle cx="18" cy="40" r="6" fill="none" stroke="${c}" stroke-width="3"/>`}
   if(m.f==='rock'){body=`<path d="M12 122 L18 66 L44 40 L84 42 L106 72 L108 122Z" fill="${c}"/><path d="M30 100 L44 92 M80 98 L92 106" stroke="${sh}" stroke-width="4"/>`}
   if(m.f==='half'){body=`<path d="M14 120 Q10 50 57 40 L57 128 Q32 128 14 120Z" fill="${c}"/><path d="M63 40 Q110 50 106 120 Q88 128 63 128Z" fill="${c}"/>`;extra=`<circle cx="60" cy="12" r="4.5" fill="${sh}"/><rect x="48" y="20" width="24" height="5" rx="2.5" fill="${sh}"/><circle cx="60" cy="33" r="4.5" fill="${sh}"/>`}
-  return `<svg viewBox="0 0 120 140" role="img" aria-label="${m.n}"${legs?' class="legs"':''}><ellipse cx="60" cy="132" rx="46" ry="7" fill="#000" opacity=".18"/>${legs?`<g class="lg lg1"><path d="M44 104 V130" stroke="${sh}" stroke-width="7" stroke-linecap="round"/><ellipse cx="50" cy="132" rx="11" ry="6" fill="${sh}"/></g><g class="lg lg2"><path d="M76 104 V130" stroke="${sh}" stroke-width="7" stroke-linecap="round"/><ellipse cx="82" cy="132" rx="11" ry="6" fill="${sh}"/></g>`:''}<g class="bd">${extra}${body}<path d="M30 112 Q60 124 90 112 Q86 126 60 128 Q34 126 30 112Z" fill="#000" opacity=".12"/><ellipse cx="44" cy="58" rx="12" ry="6" fill="#fff" opacity=".3" transform="rotate(-25 44 58)"/>${eyes(ne)}<path d="${sad?'M46 104 Q60 92 74 104':'M44 96 Q60 112 76 96'}" stroke="#1d2330" stroke-width="4" fill="none" stroke-linecap="round"/><path d="${sad?'M36 54 L52 48 M84 54 L68 48':'M36 52 Q44 46 52 50 M84 52 Q76 46 68 50'}" stroke="#1d2330" stroke-width="4" fill="none" stroke-linecap="round"/>${sad?'':'<ellipse cx="38" cy="92" rx="7" ry="4" fill="#ff8fb1" opacity=".55"/><ellipse cx="82" cy="92" rx="7" ry="4" fill="#ff8fb1" opacity=".55"/>'}${iceSVG(S.iceMon)}</g></svg>`;
+  return `<svg viewBox="0 0 120 140" role="img" aria-label="${m.n}"${legs?' class="legs"':''}><ellipse cx="60" cy="132" rx="46" ry="7" fill="#000" opacity=".18"/>${legs?`<g class="lg lg1"><path d="M44 104 V130" stroke="${sh}" stroke-width="7" stroke-linecap="round"/><ellipse cx="50" cy="132" rx="11" ry="6" fill="${sh}"/></g><g class="lg lg2"><path d="M76 104 V130" stroke="${sh}" stroke-width="7" stroke-linecap="round"/><ellipse cx="82" cy="132" rx="11" ry="6" fill="${sh}"/></g>`:''}<g class="bd">${extra}${body}<path d="M30 112 Q60 124 90 112 Q86 126 60 128 Q34 126 30 112Z" fill="#000" opacity=".12"/><ellipse cx="44" cy="58" rx="12" ry="6" fill="#fff" opacity=".3" transform="rotate(-25 44 58)"/>${eyes(ne)}<path d="${sad?'M46 104 Q60 92 74 104':'M44 96 Q60 112 76 96'}" stroke="#1d2330" stroke-width="4" fill="none" stroke-linecap="round"/><path d="${sad?'M36 54 L52 48 M84 54 L68 48':'M36 52 Q44 46 52 50 M84 52 Q76 46 68 50'}" stroke="#1d2330" stroke-width="4" fill="none" stroke-linecap="round"/>${sad?'':'<ellipse cx="38" cy="92" rx="7" ry="4" fill="#ff8fb1" opacity=".55"/><ellipse cx="82" cy="92" rx="7" ry="4" fill="#ff8fb1" opacity=".55"/>'}${iceSVG(S?S.iceMon:[])}</g></svg>`;
 }
 const heroSVG=(sad,give)=>{const stick=`<path d="M86 112 L106 84" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><circle cx="108" cy="80" r="6.5" fill="#ffd9b8"/><path d="M101 77 Q108 64 115 77Z" fill="#e8453c"/><circle cx="108" cy="66" r="2.6" fill="#ffc93c"/>`;return `<svg viewBox="0 0 120 150" role="img" aria-label="Šašek"><ellipse cx="58" cy="144" rx="40" ry="6" fill="#000" opacity=".18"/><path d="M26 142 Q30 92 58 86 L58 142Z" fill="#e8453c"/><path d="M58 86 Q86 92 90 142 L58 142Z" fill="#ffc93c"/><circle cx="58" cy="108" r="3.5" fill="#7a4fd6"/><circle cx="58" cy="121" r="3.5" fill="#7a4fd6"/><circle cx="58" cy="134" r="3.5" fill="#7a4fd6"/><path d="M32 90 L38 101 L45 91 L51 102 L58 92 L65 102 L71 91 L78 101 L84 90 Q58 82 32 90Z" fill="#fff" stroke="#1d2330" stroke-width="1.5" stroke-linejoin="round"/><circle cx="58" cy="72" r="22" fill="#ffd9b8"/><circle cx="50" cy="72" r="3.5" fill="#1d2330"/><circle cx="66" cy="72" r="3.5" fill="#1d2330"/><circle cx="58" cy="78" r="4" fill="#e8453c"/><path d="${sad?'M50 89 Q58 82 66 89':'M48 83 Q58 93 68 83'}" stroke="#1d2330" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="44" cy="80" r="4" fill="#ff8a8a" opacity=".6"/><circle cx="72" cy="80" r="4" fill="#ff8a8a" opacity=".6"/><path d="M38 58 C32 40 20 32 9 41 C21 39 31 47 47 55Z" fill="#e8453c"/><path d="M70 55 C85 46 99 38 110 46 C98 46 88 51 80 58Z" fill="#e8453c"/><path d="M45 55 C46 32 55 16 60 9 C64 26 67 40 71 55Z" fill="#ffc93c"/><path d="M34 60 Q58 48 82 60 Q58 67 34 60Z" fill="#7a4fd6"/><circle cx="9" cy="43" r="5" fill="#ffc93c" stroke="#c8941a" stroke-width="1.5"/><circle cx="60" cy="8" r="5" fill="#e8453c" stroke="#a52a22" stroke-width="1.5"/><circle cx="110" cy="47" r="5" fill="#ffc93c" stroke="#c8941a" stroke-width="1.5"/>${give?`<g class="wdrop">${stick}</g>${iceSVG(S.iceHero)}<g class="arms"><path d="M38 106 Q28 86 24 62" stroke="#e8453c" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="23" cy="55" r="8" fill="#ffd9b8"/><path d="M78 106 Q88 86 92 62" stroke="#ffc93c" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="93" cy="55" r="8" fill="#ffd9b8"/></g>`:`${stick}<circle cx="86" cy="112" r="8" fill="#ffd9b8"/>${iceSVG(S.iceHero)}`}</svg>`};
 
@@ -493,7 +499,7 @@ $('road').onclick=e=>{const b=e.target.closest('.stop');if(!b||busy)return;const
   else msg(`Na louce čeká ${MONS[i].n} (${MONS[i].t}). Klikni na Ano u bručouna.`)},null,true)};
 $('d1').innerHTML=$('d2').innerHTML=[1,2,3,4,5,6,7,8,9].map(v=>`<option value="${v}">${v}</option>`).join('');
 // změna nastavení vždy znamená novou sadu (s novou náročností se nesmí míchat starý postup)
-function changed(){touched=true;savePref();const was=S.started||S.over;S=fresh();if(was){begin();msg('Nastavení se změnilo, začíná nová sada.','bad')}else newQ();render();save()}
+function changed(){savePref();const was=S.started||S.over;S=fresh();if(was){begin();msg('Nastavení se změnilo, začíná nová sada.','bad')}else newQ();render();save()}
 $('d1').onchange=()=>{if(busy){render();return}const v=+$('d1').value;quitAsk(()=>{S.d1=v;if(S.d2>S.d1)S.d2=S.d1;changed()},render)};
 $('d2').onchange=()=>{if(busy){render();return}const v=+$('d2').value;quitAsk(()=>{S.d2=v;changed()},render)};
 $('lay').onchange=()=>{if(busy||isDiv()){$('lay').value=layNow();return}const v=$('lay').value;quitAsk(()=>{S.lay=v;changed()},render)};
@@ -501,22 +507,9 @@ $('endb').onclick=()=>{if(busy)return;quitAsk(()=>{$('modal').classList.remove('
 // výchozí je tmavý vzhled; světlý jen po ručním přepnutí
 const curTheme=()=>document.documentElement.dataset.theme==='light'?'light':'dark';
 const showTheme=()=>document.querySelectorAll('#theme button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===curTheme()));
-try{const th=ST.get('kp-theme');if(th==='light'||th==='dark')document.documentElement.dataset.theme=th}catch(e){}
-showTheme();
+const applyTheme=()=>{if(ST.get('kp-theme')==='light')document.documentElement.dataset.theme='light';else delete document.documentElement.dataset.theme;showTheme()};
+applyTheme();
 $('theme').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.documentElement.dataset.theme=b.dataset.t;try{ST.set('kp-theme',b.dataset.t)}catch(e){}showTheme()};
-// dvojklik na šaška vlevo: smazání všech výsledků, chráněné kódem (ve zdroji je jen jeho otisk)
-const hk=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return 4294967296*(2097151&b)+(a>>>0)};
-// během rozehrané partie mazání nejde
-const resetDlg=()=>{if(busy||S.started||$('modal').classList.contains('on'))return;
-  modal(`<input type="password" id="rkod" class="sel" autocomplete="off" style="width:100%;text-align:center;font-size:22px;letter-spacing:6px">`);$('box').classList.add('rbox');
-  const inp=$('rkod');inp.focus();
-  const go=()=>{if(hk('kp:'+inp.value.trim().toUpperCase())!==1701111677283184){inp.value='';return}
-    ST.set('kp-log','[]');ST.set('kp-sets','[]');TRN={};trDirty=false;PEND={};ST.set('kp-train','{}');ST.set('kp-start','');S.stars=[];saveStars();save();
-    $('modal').classList.remove('on');render();msg('Výsledky jsou smazané.','ok')};
-  inp.oninput=()=>{if(inp.value.trim().length>=4)go()};
-  inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')$('modal').classList.remove('on')};
-  $('modal').onclick=e=>{if(e.target===$('modal')&&$('box').classList.contains('rbox'))$('modal').classList.remove('on')}};
-$('hero').addEventListener('dblclick',resetDlg);
 // ===== TRÉNINK: shrnutí posledních 10 dní pro rodiče a učitele =====
 // každá dohraná (nebo vzdaná) sada se ukládá zvlášť, drží se jen posledních 10 dní
 // hvězdičky u bručounů: vlastní klíč, aby se synchronizovaly a smazaly i v cloudu
@@ -587,6 +580,7 @@ function trainReport(){
 $('trb').onclick=()=>{if(busy||$('modal').classList.contains('on'))return;trainReport()};
 $('helpb').onclick=()=>{if(busy||$('modal').classList.contains('on'))return;
   modal(`<h2>Jak hrát?</h2><ol class="help">
+<li><b>Přihlas se:</b> klikni na své jméno a zadej svůj PIN. Po hraní klikni na <b>Odhlásit</b>.</li>
 <li><b>Vyber bručouna</b> v řádku pod loukou. Každý počítá něco jiného:
 <div class="hsg"><span><b>+</b>sčítání</span><span><b>−</b>odčítání</span><span><b>±</b>obojí</span><span><b>×</b>násobení</span><span><b>:</b>dělení</span><span><b>?</b>směs</span></div>
 Šutrák <b>?</b> míchá sčítání, odčítání a násobení.</li>
@@ -647,31 +641,135 @@ const CIF=[,'jednociferné','dvouciferné','trojciferné','čtyřciferné','pět
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if($('modal').classList.contains('on')){if(e.key==='Enter'){const b=$('box').querySelector('button');if(b){e.preventDefault();b.click()}}return}
+  if($('gate').classList.contains('on')){gateKey(e);return}
   if(/^[0-9]$/.test(e.key))press(e.key);
   else if(e.key==='Backspace'){e.preventDefault();press('del')}
   else if(e.key==='Delete'||e.key==='Escape')press('clr');
 });
 
-function start(data){
-  S=fresh();
-  // znovunačtení stránky = rozehraná sada se zrušila a nikam se nezapisuje; pamatuje se jen bručoun, hvězdičky a nastavení
-  let saved=data&&data.m!=null?data:null;
-  if(!saved){try{saved=JSON.parse(ST.get('kp-state')||'null')}catch(e){}}
+// spustí hru přihlášenému dítěti; rozehraná sada se nikdy nezachovává, pamatuje se jen bručoun, hvězdičky a nastavení
+function start(){
+  S=null;S=fresh();let saved=null;
+  try{saved=JSON.parse(ST.get('kp-state')||'null')}catch(e){}
   if(saved&&MONS[saved.m])S.m=saved.m;
   S.stars=getStars();S=fresh();
-  const p0=pref();S.lay=p0.lay;S.d1=p0.d1;S.d2=p0.d2;
-  newQ();flowers();ask();save();render();
+  newQ();ask();save();render();
 }
 let taskW=0;const roTask=new ResizeObserver(()=>{const w=$('task').clientWidth;if(S&&S.q&&w!==taskW){taskW=w;render()}});roTask.observe($('task'));let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(S&&S.q&&!$('mon').dataset.anim)render()},150)});
 let lastT=Date.now();
-const ticker=setInterval(()=>{const n=Date.now(),dt=Math.min(n-lastT,1000);lastT=n;if(!S||!S.started||document.hidden||$('modal').classList.contains('on'))return;S.qt+=dt;
+const ticker=setInterval(()=>{const n=Date.now(),dt=Math.min(n-lastT,1000);lastT=n;if(!S||!CUR||!S.started||document.hidden||$('modal').classList.contains('on'))return;S.qt+=dt;
   // nečinnost: bez stisku klávesy se do souboje a tréninku počítá nejvýš 60 s
   S.idle=(S.idle||0)+dt;if(S.idle<=IDLE){S.ft+=dt;trainAdd(dt)}else if(!S.idleMsg){S.idleMsg=true;msg('Stopky souboje stojí, dlouho se nic neděje. Napiš výsledek a pokračuj.','bad')}
   clock()},200);
 const IDLE=60000;
-window.claude?.hot?.snapshot?.(()=>S);
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-cloudInit();
+// ===== PŘIHLÁŠENÍ: děti s PINem, rodičovský kód, centrální kód =====
+// Dokud rodič nezaloží žádné dítě, hra běží volně bez přihlašování (jedno dítě nic nezadává).
+// Rodičovský režim: jen dvojklik na bručouna vpravo (ve hře i na obrazovce „Kdo hraje?“); děti o něm vědět nemusí.
+// Kódy i PINy se ukládají jen jako otisk (PBKDF2); centrální kód je v souboru centralni-kod.json na GitHubu.
+const enc=new TextEncoder(),b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),ub64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+async function mkHash(code,salt,it=150000){salt=salt||crypto.getRandomValues(new Uint8Array(16));const k=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveBits']);const h=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:it},k,256);return'pbkdf2$'+it+'$'+b64(salt)+'$'+b64(h)}
+async function okHash(code,st){try{const[t,it,sa]=String(st||'').split('$');return t==='pbkdf2'&&await mkHash(code,ub64(sa),+it)===st}catch(e){return false}}
+const MAXF=5,PIDLE=2*60000,KIDLE=5*60000;
+let DEV;
+const loadDev=()=>{try{DEV=JSON.parse(localStorage.getItem('kp-dev')||'null')}catch(e){}if(!DEV||!Array.isArray(DEV.kids))DEV={parent:null,pfail:0,kids:[]}};
+const saveDev=()=>{try{localStorage.setItem('kp-dev',JSON.stringify(DEV))}catch(e){}};
+const centralHash=()=>{try{return localStorage.getItem('kp-central')}catch(e){return null}};
+// centrální kód: načte se z GitHubu při každém spuštění a pamatuje se pro hraní bez internetu
+async function loadCentral(){try{const r=await fetch('centralni-kod.json',{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&typeof j.hash==='string'&&j.hash.startsWith('pbkdf2$'))localStorage.setItem('kp-central',j.hash)}}catch(e){}}
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const kidById=id=>DEV.kids.find(k=>k.id===id);
+const profiles=()=>DEV.kids.length>0;
+let PM=false,G={},lastAct=Date.now(),hidAt=0;
+const gOn=h=>{const b=$('gbox');b.onclick=null;b.innerHTML=h;$('gate').classList.add('on');const f=b.querySelector('input,.gkid,.gbtn.go');f&&f.focus()};
+const gOff=()=>{$('gate').classList.remove('on');$('gbox').innerHTML=''};
+const gMsg=(t,ok)=>{const m=$('gmsg');if(m){m.textContent=t;m.className='gmsg'+(ok?' ok':'')}};
+const pokusy=z=>z===1?'Zbývá 1 pokus.':`Zbývají ${z} pokusy.`;
+// dvojklik i dvojí ťuknutí na mobilu
+const dbl=(el,fn)=>{let t=0;el.addEventListener('pointerup',()=>{const n=Date.now();if(n-t<450){t=0;fn()}else t=n})};
+const whoUpd=()=>{const k=CUR&&kidById(CUR);$('who').textContent=k?k.name:'';$('outb').style.display=k?'':'none'};
+
+function scrWho(){PM=false;G={mode:'who'};
+  gOn(`<h2>Kdo hraje?</h2><div class="gmon" id="gmon">${monSVG(MONS[S?S.m:0],false)}</div><div class="gkids">${DEV.kids.map(k=>`<button class="gkid" data-id="${k.id}">${esc(k.name)}${k.fail>=MAXF?' 🔒':''}</button>`).join('')}</div>`);
+  $('gbox').onclick=e=>{const b=e.target.closest('.gkid');if(b)scrPin(kidById(b.dataset.id))};
+  dbl($('gmon'),parentAsk)}
+function scrPin(k){if(!k)return scrWho();G={mode:'pin',k,pin:''};
+  if(k.fail>=MAXF){gOn(`<h2>${esc(k.name)} 🔒</h2><p>Profil je zamčený po ${MAXF} špatných pokusech. Odemkne ho rodič.</p><button class="gbtn go" id="gback">Zpět</button>`);$('gback').onclick=scrWho;return}
+  gOn(`<h2>${esc(k.name)}</h2><p>Zadej svůj PIN</p><div class="pinv" id="pinv"></div><p class="gmsg" id="gmsg"></p><div class="gpad">${['1','2','3','4','5','6','7','8','9','clr','0','del'].map(x=>`<button class="key${x.length>1?' del':''}" data-k="${x}" aria-label="${x==='del'?'Smazat číslici':x==='clr'?'Smazat vše':x}">${x==='del'?'⌫':x==='clr'?'C':x}</button>`).join('')}</div><button class="gbtn go" id="gok">Přihlásit</button><button class="gbtn" id="gback">Zpět</button>`);
+  pinShow();
+  $('gbox').onclick=e=>{const b=e.target.closest('.gpad .key');if(b)pinKey(b.dataset.k)};
+  $('gok').onclick=pinGo;$('gback').onclick=scrWho}
+// PIN je vidět jen jako hvězdičky
+const pinShow=()=>{$('pinv').textContent=G.pin?'*'.repeat(G.pin.length):' ';$('gok').disabled=G.pin.length<4};
+function pinKey(x){if(G.mode!=='pin'||G.busy)return;if(x==='del')G.pin=G.pin.slice(0,-1);else if(x==='clr')G.pin='';else if(G.pin.length<6)G.pin+=x;pinShow()}
+async function pinGo(){if(G.mode!=='pin'||G.pin.length<4||G.busy)return;G.busy=true;const k=G.k,ok=await okHash(G.pin,k.pin);G.busy=false;
+  if(ok){k.fail=0;saveDev();login(k.id);return}
+  k.fail=(k.fail||0)+1;saveDev();G.pin='';
+  if(k.fail>=MAXF){scrPin(k);return}
+  pinShow();gMsg('Špatný PIN. '+pokusy(MAXF-k.fail))}
+function gateKey(e){
+  if(G.mode==='pin'){if(/^[0-9]$/.test(e.key))pinKey(e.key);else if(e.key==='Backspace'){e.preventDefault();pinKey('del')}else if(e.key==='Enter'){e.preventDefault();pinGo()}else if(e.key==='Escape')scrWho()}
+  else if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();const b=$('gbox').querySelector('.gbtn.go');b&&b.click()}}
+// rodičovský přístup: bez nastaveného rodičovského kódu se rovnou nastavuje, jinak přijme rodičovský i centrální kód
+function parentAsk(){if(busy||(S&&S.started)||$('modal').classList.contains('on'))return;
+  if(!DEV.parent){scrSetParent();return}
+  G={mode:'code'};
+  gOn(`<h2>Rodičovský přístup</h2><p>Zadej kód</p><input class="gin" id="gcode" type="password" autocomplete="off"><p class="gmsg" id="gmsg"></p><button class="gbtn go" id="gok">Otevřít</button><button class="gbtn" id="gback">Zpět</button>`);
+  if(DEV.pfail>=MAXF)gMsg('Rodičovský kód je zamčený. Otevře ho jen centrální kód.');
+  $('gback').onclick=gateHome;
+  $('gok').onclick=async()=>{const c=$('gcode').value;if(!c||G.busy)return;G.busy=true;
+    const ok=await okHash(c,centralHash())||DEV.pfail<MAXF&&await okHash(c,DEV.parent);G.busy=false;
+    if(ok){DEV.pfail=0;saveDev();panel();return}
+    $('gcode').value='';if(DEV.pfail<MAXF){DEV.pfail++;saveDev()}
+    gMsg(DEV.pfail>=MAXF?'Rodičovský kód je zamčený. Otevře ho jen centrální kód.':'Špatný kód. '+pokusy(MAXF-DEV.pfail))}}
+function scrSetParent(){G={mode:'set'};const back=PM?()=>panel():gateHome;
+  gOn(`<h2>Rodičovský kód</h2><p>Zvol rodičovský kód, aspoň 6 znaků, a zadej ho dvakrát. Velikost písmen se rozlišuje.</p><input class="gin" id="gc1" type="password" autocomplete="new-password" placeholder="Nový kód"><input class="gin" id="gc2" type="password" autocomplete="new-password" placeholder="Znovu pro kontrolu"><p class="gmsg" id="gmsg"></p><button class="gbtn go" id="gok">Uložit</button><button class="gbtn" id="gback">Zpět</button>`);
+  $('gback').onclick=back;
+  $('gok').onclick=async()=>{const a=$('gc1').value,b=$('gc2').value;if(a.length<6)return gMsg('Kód musí mít aspoň 6 znaků.');if(a!==b)return gMsg('Kódy se neshodují.');
+    DEV.parent=await mkHash(a);DEV.pfail=0;saveDev();panel('Rodičovský kód je uložený.')}}
+function panel(note){PM=true;G={mode:'panel'};lastAct=Date.now();const K=DEV.kids;
+  gOn(`<h2>Rodičovský režim</h2><p class="gmsg ok" id="gmsg">${note?esc(note):''}</p>
+<div class="glist">${K.length?K.map(k=>`<div><b>${esc(k.name)}</b>${k.fail>=MAXF?' 🔒 zamčeno':''}<br><button class="gbtn" data-a="tr" data-id="${k.id}">Trénink</button><button class="gbtn" data-a="pin" data-id="${k.id}">Nový PIN</button>${k.fail>=MAXF?`<button class="gbtn" data-a="unl" data-id="${k.id}">Odemknout</button>`:''}<button class="gbtn" data-a="ren" data-id="${k.id}">Přejmenovat</button><button class="gbtn red" data-a="res" data-id="${k.id}">Vynulovat výsledky</button><button class="gbtn red" data-a="del" data-id="${k.id}">Odebrat</button></div>`).join(''):'<p class="tz">Zatím tu není žádné dítě, hra proto běží bez přihlašování. Když přidáš první dítě, převezme dosavadní výsledky a od té doby se každé dítě přihlašuje svým PINem.</p>'}</div>
+<button class="gbtn" data-a="add">Přidat dítě</button>${K.length>1?'<button class="gbtn red" data-a="resall">Vynulovat výsledky všem</button>':''}${K.length?'':'<button class="gbtn red" data-a="res">Vynulovat výsledky</button>'}<button class="gbtn" data-a="code">Změnit rodičovský kód</button><br><button class="gbtn go" data-a="done">Hotovo</button>`);
+  $('gbox').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=kidById(b.dataset.id),a=b.dataset.a;
+    if(a==='tr')showTrain(k);
+    else if(a==='pin')scrKid(k,'pin');
+    else if(a==='ren')scrKid(k,'ren');
+    else if(a==='add')scrKid(null,'add');
+    else if(a==='unl'){k.fail=0;saveDev();panel(`Odemčeno: ${k.name}`)}
+    else if(a==='res')confirmG(`Vynulovat výsledky${k?': '+k.name:''}? Smažou se nejlepší výsledky, hvězdičky i Trénink a nejde to vrátit.`,()=>{resetData(k?k.id:null);panel('Výsledky jsou vynulované.')});
+    else if(a==='resall')confirmG('Vynulovat výsledky všem dětem? Nejde to vrátit.',()=>{K.forEach(x=>resetData(x.id));panel('Výsledky jsou vynulované všem.')});
+    else if(a==='del')confirmG(`Odebrat ${k.name} i se všemi výsledky? Nejde to vrátit.`,()=>{dropKeys('kp-'+k.id+'-');DEV.kids=K.filter(x=>x!==k);saveDev();panel(`Odebráno: ${k.name}`)});
+    else if(a==='code')scrSetParent();
+    else if(a==='done')gateHome()}}
+function confirmG(t,yes){G={mode:'confirm'};gOn(`<h2>Opravdu?</h2><p>${esc(t)}</p><button class="gbtn" id="gback">Ne</button><button class="gbtn red" id="gyes">Ano</button>`);$('gback').onclick=()=>panel();$('gyes').onclick=yes}
+function scrKid(k,mode){G={mode:'kid'};const nm=mode!=='pin',pn=mode!=='ren';
+  gOn(`<h2>${mode==='add'?'Nové dítě':esc(k.name)}</h2>${nm?`<input class="gin" id="gname" maxlength="20" autocomplete="off" placeholder="Jméno" value="${k?esc(k.name):''}">`:''}${pn?`<p class="tz">PIN: 4 až 6 číslic</p><input class="gin" id="gp1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="PIN"><input class="gin" id="gp2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="PIN znovu">`:''}<p class="gmsg" id="gmsg"></p><button class="gbtn go" id="gok">Uložit</button><button class="gbtn" id="gback">Zpět</button>`);
+  $('gback').onclick=()=>panel();
+  $('gok').onclick=async()=>{if(G.busy)return;let name,pin;
+    if(nm){name=$('gname').value.trim();if(!name)return gMsg('Napiš jméno.');if(DEV.kids.some(x=>x!==k&&x.name.toLowerCase()===name.toLowerCase()))return gMsg('Toto jméno už tu je.')}
+    if(pn){const a=$('gp1').value,b=$('gp2').value;if(!/^\d{4,6}$/.test(a))return gMsg('PIN musí mít 4 až 6 číslic.');if(a!==b)return gMsg('PINy se neshodují.');G.busy=true;pin=await mkHash(a);G.busy=false}
+    if(mode==='add'){const id='d'+Date.now().toString(36);if(!DEV.kids.length)adopt(id);DEV.kids.push({id,name,pin,fail:0})}
+    else{if(nm)k.name=name;if(pn){k.pin=pin;k.fail=0}}
+    saveDev();panel(mode==='add'?`Přidáno: ${name}`:'Uloženo.')}}
+// první dítě převezme výsledky z volného režimu
+function adopt(id){KID.forEach(n=>{try{const v=localStorage.getItem(n);if(v!=null){localStorage.setItem('kp-'+id+'-'+n.slice(3),v);localStorage.removeItem(n)}}catch(e){}delete MEM[n]})}
+// vynulování: výsledky, hvězdičky a Trénink; nastavení příkladů a vzhled zůstávají
+function resetData(id){const pre=id?'kp-'+id+'-':'kp-';['log','sets','train','stars','start'].forEach(n=>{delete MEM[pre+n];try{localStorage.removeItem(pre+n)}catch(e){}});if((id||null)===CUR){TRN=null;trDirty=false;PEND={}}}
+function showTrain(k){const prev=CUR;trainFlush();CUR=k?k.id:null;TRN=null;trainReport();CUR=prev;TRN=null}
+// návrat z rodičovského režimu: s dětmi na „Kdo hraje?“, bez dětí rovnou do hry
+function gateHome(){PM=false;G={};$('modal').classList.remove('on');
+  if(profiles()){if(CUR&&kidById(CUR)){gOff();start()}else{CUR=null;whoUpd();scrWho()}}
+  else{CUR=null;whoUpd();gOff();applyTheme();start()}}
+function login(id){CUR=id;TRN=null;trDirty=false;PEND={};lastAct=Date.now();applyTheme();whoUpd();gOff();start()}
+// odhlášení: rozehraná sada se zahodí a nikam se nezapíše
+function logout(){if(!CUR)return;if(busy){setTimeout(logout,400);return}
+  $('modal').classList.remove('on');trainFlush();PEND={};if(S)S.started=false;CUR=null;TRN=null;applyTheme();whoUpd();scrWho()}
+['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{lastAct=Date.now()},true));
+setInterval(()=>{const idle=Date.now()-lastAct;if(PM&&idle>PIDLE)gateHome();else if(CUR&&idle>KIDLE)logout()},5000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>60000){if(CUR)logout();else if(PM)gateHome()}});
+function gateInit(){loadDev();loadCentral();$('outb').onclick=()=>logout();dbl($('mon'),parentAsk);
+  whoUpd();if(profiles())scrWho();else{gOff();start()}}
+flowers();gateInit();
 }
 </script>
 </body>

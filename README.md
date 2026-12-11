@@ -7,7 +7,8 @@ Hra je jeden soubor `index.html`, stačí ho otevřít v prohlížeči.
 
 ## Více dětí a rodičovský přístup
 
-- Dokud rodič nezaloží žádné dítě, hra běží volně bez přihlašování.
+- Dokud rodič nezaloží žádné dítě, hra běží bez přihlašování (nahoře je „Nepřihlášený“) a výsledky i trénink
+  ukládá a ukazuje. Po založení prvního dítěte nepřihlášené výsledky zmizí a dítě začíná od nuly.
 - Rodičovský přístup: dvojklik na bručouna vpravo. Poprvé se nastaví rodičovský kód.
 - V rodičovském režimu se zakládají děti s PINem; pak se každé dítě přihlašuje svým PINem
   a výsledky má zvlášť. Mazat výsledky může jen rodič.

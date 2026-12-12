@@ -656,11 +656,13 @@ function trainHTML(k){
 const gkey=e=>['m'+e.m,e.lay,e.d1,e.d2].join('|');
 function prune(L){const G={};L.forEach(e=>(G[gkey(e)]=G[gkey(e)]||[]).push(e));let out=[];Object.values(G).forEach(g=>{out=out.concat(g.slice().sort(rank).slice(0,5))});return out.sort((a,b)=>a.t-b.t)}
 const CIF=[,'jednociferné','dvouciferné','trojciferné','čtyřciferné','pěticiferné','šesticiferné','sedmiciferné','osmiciferné','devíticiferné'];
+// číslice z klávesy: horní řada píše čísla i bez Shiftu (česká i slovenská klávesnice tam má ě š č / ľ š č), rozhoduje poloha klávesy
+const digit=e=>/^[0-9]$/.test(e.key)?e.key:(/^Digit([0-9])$/.exec(e.code||'')||[])[1];
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if($('modal').classList.contains('on')){if(e.key==='Enter'){const b=$('box').querySelector('button');if(b){e.preventDefault();b.click()}}return}
   if($('gate').classList.contains('on')){gateKey(e);return}
-  if(/^[0-9]$/.test(e.key))press(e.key);
+  const n=digit(e);if(n!=null){e.preventDefault();press(n)}
   else if(e.key==='Backspace'){e.preventDefault();press('del')}
   else if(e.key==='Delete'||e.key==='Escape')press('clr');
 });
@@ -733,7 +735,10 @@ async function pinGo(){if(G.mode!=='pin'||G.pin.length<4||G.busy)return;G.busy=t
   if(k.fail>=MAXF){scrPin(k);return}
   pinShow();gMsg('Špatný PIN. '+pokusy(MAXF-k.fail))}
 function gateKey(e){
-  if(G.mode==='pin'){if(/^[0-9]$/.test(e.key))pinKey(e.key);else if(e.key==='Backspace'){e.preventDefault();pinKey('del')}else if(e.key==='Enter'){e.preventDefault();pinGo()}else if(e.key==='Escape')scrWho()}
+  const n=digit(e);
+  if(G.mode==='pin'){if(n!=null){e.preventDefault();pinKey(n)}else if(e.key==='Backspace'){e.preventDefault();pinKey('del')}else if(e.key==='Enter'){e.preventDefault();pinGo()}else if(e.key==='Escape')scrWho()}
+  // nový PIN v rodičovském režimu: také bez Shiftu
+  else if(n!=null&&n!==e.key&&(e.target.id==='gp1'||e.target.id==='gp2')){e.preventDefault();const t=e.target,a=t.selectionStart,b=t.selectionEnd;if(t.value.length-(b-a)<t.maxLength)t.setRangeText(n,a,b,'end')}
   else if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();const b=$('gbox').querySelector('.gbtn.go');b&&b.click()}}
 // rodičovský přístup: bez nastaveného rodičovského kódu se rovnou nastavuje, jinak přijme rodičovský i centrální kód
 function parentAsk(){if(busy||(S&&S.started)||$('modal').classList.contains('on'))return;

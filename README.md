@@ -12,8 +12,13 @@ Hra je jeden soubor `index.html`, stačí ho otevřít v prohlížeči.
 - Rodičovský přístup: dvojklik na bručouna vpravo. Poprvé se nastaví rodičovský kód.
 - V rodičovském režimu se zakládají děti s PINem; pak se každé dítě přihlašuje svým PINem
   a výsledky má zvlášť. Mazat výsledky může jen rodič.
-- Centrální kód otevře rodičovský režim na každém zařízení. V repozitáři je jen jeho otisk
-  v souboru `centralni-kod.json`; nový soubor vytvoří stránka `centralni-kod.html`.
+- Centrální kódy jsou dva, oba otevřou rodičovský režim na každém zařízení a na velikosti písmen nezáleží.
+  Jeden z nich je zároveň mazací (viz níže). V repozitáři jsou jen jejich otisky v souboru `centralni-kod.json`; nový soubor vytvoří stránka `centralni-kod.html` (mazací kód zachová).
+
+## Vymazání všeho
+
+- Dvojklik na šaška vlevo a mazací kód: bez ptaní vymaže na tomto zařízení všechno (výsledky, Trénink, hvězdičky,
+  nastavení, děti s PINy i rodičovský kód) a hra začne jako úplně poprvé. Nejde to vrátit.
 
 ## Zkoušení dětí (zkratka)
 

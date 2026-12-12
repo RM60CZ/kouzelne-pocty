@@ -466,7 +466,9 @@ function nextGame(){S=fresh();S.gone=false;close();busy=true;walk(false,()=>{bus
 function setZK(on){ZK=on;PEND={};$('modal').classList.remove('on');S=fresh();newQ();ask();msg(on?'Zkoušení je zapnuté, nic se nezapisuje. Klikni na Ano u bručouna.':'Zkoušení je vypnuté, hra se zase zapisuje. Klikni na Ano u bručouna.');render();save()}
 function zkAsk(){if(busy||$('modal').classList.contains('on')||$('gate').classList.contains('on'))return;
   modal('<h2>Napiš slovo</h2><input class="gin" id="zkw" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Slovo"><p></p><button class="btn" id="zkN">Zpět</button>');
-  $('zkw').oninput=()=>{if($('zkw').value.trim().toLowerCase()==='zkratka')setZK(!ZK)};
+  $('zkw').oninput=async()=>{const w=$('zkw'),c=w.value.trim().toLowerCase();if(c==='zkratka'){setZK(!ZK);return}
+    // mazací kód (v souboru centralni-kod.json je jen otisk): vymaže všechno a hra začne jako úplně poprvé
+    if(c&&await okHash(c,wipeHash())&&w.isConnected&&$('modal').classList.contains('on')&&w.value.trim().toLowerCase()===c)wipeAll()};
   $('zkN').onclick=()=>$('modal').classList.remove('on');
   $('zkw').focus()}
 function lose(){
@@ -681,7 +683,7 @@ const IDLE=60000;
 // ===== PŘIHLÁŠENÍ: děti s PINem, rodičovský kód, centrální kód =====
 // Dokud rodič nezaloží žádné dítě, hra běží volně bez přihlašování (jedno dítě nic nezadává).
 // Rodičovský režim: jen dvojklik na bručouna vpravo (ve hře i na obrazovce „Kdo hraje?“); děti o něm vědět nemusí.
-// Kódy i PINy se ukládají jen jako otisk (PBKDF2); centrální kód je v souboru centralni-kod.json na GitHubu.
+// Kódy i PINy se ukládají jen jako otisk (PBKDF2); centrální kódy jsou v souboru centralni-kod.json na GitHubu.
 const enc=new TextEncoder(),b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),ub64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
 async function mkHash(code,salt,it=150000){salt=salt||crypto.getRandomValues(new Uint8Array(16));const k=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveBits']);const h=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:it},k,256);return'pbkdf2$'+it+'$'+b64(salt)+'$'+b64(h)}
 async function okHash(code,st){try{const[t,it,sa]=String(st||'').split('$');return t==='pbkdf2'&&await mkHash(code,ub64(sa),+it)===st}catch(e){return false}}
@@ -690,8 +692,16 @@ let DEV;
 const loadDev=()=>{try{DEV=JSON.parse(localStorage.getItem('kp-dev')||'null')}catch(e){}if(!DEV||!Array.isArray(DEV.kids))DEV={parent:null,pfail:0,kids:[]}};
 const saveDev=()=>{try{localStorage.setItem('kp-dev',JSON.stringify(DEV))}catch(e){}};
 const centralHash=()=>{try{return localStorage.getItem('kp-central')}catch(e){return null}};
+const wipeHash=()=>{try{return localStorage.getItem('kp-wipe')}catch(e){return null}};
+// centrální kódy jsou dva (druhý je zároveň mazací), na velikosti písmen nezáleží
+const okCentral=async c=>{c=c.trim().toLowerCase();return await okHash(c,centralHash())||await okHash(c,wipeHash())};
+// vymaže úplně vše na tomto zařízení: výsledky, Trénink, hvězdičky, nastavení, děti i rodičovský kód; zůstanou jen otisky centrálních kódů
+function wipeAll(){trDirty=false;PEND={};TRN=null;if(S)S.started=false;
+  Object.keys(MEM).forEach(k=>delete MEM[k]);
+  try{Object.keys(localStorage).forEach(k=>{if(k.startsWith('kp-')&&k!=='kp-central'&&k!=='kp-wipe')localStorage.removeItem(k)})}catch(e){}
+  location.reload()}
 // centrální kód: načte se z GitHubu při každém spuštění a pamatuje se pro hraní bez internetu
-async function loadCentral(){try{const r=await fetch('centralni-kod.json',{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&typeof j.hash==='string'&&j.hash.startsWith('pbkdf2$'))localStorage.setItem('kp-central',j.hash)}}catch(e){}}
+async function loadCentral(){try{const r=await fetch('centralni-kod.json',{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&typeof j.hash==='string'&&j.hash.startsWith('pbkdf2$')){localStorage.setItem('kp-central',j.hash);if(typeof j.wipe==='string'&&j.wipe.startsWith('pbkdf2$'))localStorage.setItem('kp-wipe',j.wipe);else localStorage.removeItem('kp-wipe')}}}catch(e){}}
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const kidById=id=>DEV.kids.find(k=>k.id===id);
 const profiles=()=>DEV.kids.length>0;
@@ -733,7 +743,7 @@ function parentAsk(){if(busy||(S&&S.started)||$('modal').classList.contains('on'
   if(DEV.pfail>=MAXF)gMsg('Rodičovský kód je zamčený. Otevře ho jen centrální kód.');
   $('gback').onclick=gateHome;
   $('gok').onclick=async()=>{const c=$('gcode').value;if(!c||G.busy)return;G.busy=true;
-    const ok=await okHash(c,centralHash())||DEV.pfail<MAXF&&await okHash(c,DEV.parent);G.busy=false;
+    const ok=await okCentral(c)||DEV.pfail<MAXF&&await okHash(c,DEV.parent);G.busy=false;
     if(ok){DEV.pfail=0;saveDev();panel();return}
     $('gcode').value='';if(DEV.pfail<MAXF){DEV.pfail++;saveDev()}
     gMsg(DEV.pfail>=MAXF?'Rodičovský kód je zamčený. Otevře ho jen centrální kód.':'Špatný kód. '+pokusy(MAXF-DEV.pfail))}}

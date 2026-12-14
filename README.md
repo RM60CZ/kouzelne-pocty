@@ -5,6 +5,13 @@ Matematická koulovačka pro děti: sčítání, odčítání, násobení a děl
 
 Hra je jeden soubor `index.html`, stačí ho otevřít v prohlížeči.
 
+## Počet příkladů
+
+- V sadě je 5, 10 nebo 15 příkladů. Každý počet má vlastní výsledky, hvězdičky i pořadí.
+- Hvězdičky: 15 příkladů zlatá, 10 stříbrná, 5 jen obrys. V Tréninku jsou rekordy seřazené v tomto pořadí.
+- Šašek se vzdá (a sada se nezapíše) po 3 NEVÍM z 5, 6 z 10 a 8 z 15 příkladů.
+- Z nedohrané sady (vzdané nebo ukončené) se ukládají jen chyby pro Trénink, ne rekord, hvězdičky ani čas. Nepočítá se sada ukončená při prvním příkladu, pokud v něm ještě nebyl napsaný chybný výsledek.
+
 ## Více dětí a rodičovský přístup
 
 - Dokud rodič nezaloží žádné dítě, hra běží bez přihlašování (nahoře je „Nepřihlášený“) a výsledky i trénink

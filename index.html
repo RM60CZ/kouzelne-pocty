@@ -471,7 +471,7 @@ function fireworks(big){
   requestAnimationFrame(step);
 }
 function win(){
-  if(ZK){PEND={};nextGame(`${MONS[S.m].n} odešel! Zkoušení: nic se nezapsalo.`);return}
+  if(ZK){PEND={};fireworks(true);nextGame(`${MONS[S.m].n} odešel! Zkoušení: nic se nezapsalo.`);return}
   const R=S.rec,s=R.ok1;S.stars[S.m]=Math.max(S.stars[S.m]||0,s);saveStars();
   trainCommit();addSet();const top=logGame();fireworks(!!top);
   // bez okna a bez čekání: výsledek je ve zprávě pod loukou a hra hned nabídne „Nová hra? Ano!“
@@ -500,11 +500,13 @@ function ask(){S.started=false;S.heroSad=S.monSad=false;msg('Nastav příklady a
 function begin(){if(S.started)return;if(S.over){S=fresh()}S.started=true;newFight();newQ();msg('Koulovačka začíná! Napiš výsledek a koule poletí.');render();save()}
 function close(){$('modal').classList.remove('on');newQ();ask();render();save()}
 
+// zkratka: koule po šaškovi jen na efekt, na nic se nečeká
+function zkBall(){const me=S,spot=spotHero();throwBall(true,28,0,spot).then(()=>{if(S!==me)return;S.heroSad=true;S.monSad=false;S.iceHero=[...(Array.isArray(S.iceHero)?S.iceHero:[]),spot];shake('hero');say('hero');render()})}
 function press(k){
   if(busy||!S.started||$('modal').classList.contains('on'))return;
   S.idle=0;if(S.idleMsg){S.idleMsg=false;msg('')}
-  // zkratka: první stisk jen ukáže výsledek (bez koule, bez ztráty života), druhý dá nový příklad
-  if(ZK&&k==='nevim'){if(S.shown)newQ();else{S.ans=String(S.q.res);S.red=false;S.shown=true;msg('')}render();return}
+  // zkratka: první stisk ukáže výsledek a bručoun hodí kouli (bez ztráty života a bez zápisu), druhý dá nový příklad; i takový příklad se počítá do počtu, po posledním sada skončí
+  if(ZK&&k==='nevim'){if(S.shown){S.mhp=Math.max(0,S.mhp-1);if(!S.mhp){S.done=true;render();runAway();return}newQ()}else{S.ans=String(S.q.res);S.red=false;S.shown=true;msg('');zkBall()}render();return}
   if(ZK&&S.shown)return;
   if(k==='nevim'){submit(true);return}
   const L=String(S.q.res).length;

@@ -522,10 +522,10 @@ $('pad').onclick=e=>{const b=e.target.closest('.key');if(b)press(b.dataset.k)};
 $('yes').onclick=begin;
 // pojistka: rozehranou sadu nejde zrušit jedním omylem; zrušená sada se nikam nezapisuje
 // z nedohrané sady se zapisují jen chyby (addLost); sw=true: přepnutí bručouna (porušení pravidel, hra končí)
-// vzdy=true: tlačítko NOVÁ HRA se ptá i před prvním příkladem; při zkoušení (zkratka) se neptá a hra se vrátí na úvodní „Dáme koulovačku?“
-function quitAsk(go,undo,sw=false,vzdy=false){const R=S.rec;
-  if(ZK||!S.started||!R||!vzdy&&!R.q&&!S.miss||$('modal').classList.contains('on')){go();return}
-  modal(`<h2>Ukončit sadu?</h2><p>${sw?'Přepnutím na jiného bručouna hra skončí. ':''}Rozehraná sada (${R.q} z ${S.pc} příkladů) se nedokončí a do výsledků se nezapíše.${R.q||S.miss?' Chyby se ale započítají.':''}</p><button class="btn" id="qN">Hrát dál</button><button class="btn red" id="qY">Ukončit</button>`);
+// za běhu hry se ptá vždy, i u prvního příkladu: Ukončit = začátek s novým zadáním, Hrát dál = zůstane staré; při zkoušení (zkratka) se neptá a hra se vrátí na úvodní „Dáme koulovačku?“
+function quitAsk(go,undo,sw=false){const R=S.rec;
+  if(ZK||!S.started||!R||$('modal').classList.contains('on')){go();return}
+  modal(`<h2>Ukončit sadu?</h2><p>${sw?'Přepnutím na jiného bručouna hra skončí. ':undo?'Změnou nastavení hra skončí. Když dáš Hrát dál, zůstane původní nastavení. ':''}Rozehraná sada (${R.q} z ${S.pc} příkladů) se nedokončí a do výsledků se nezapíše.${R.q||S.miss?' Chyby se ale započítají.':''}</p><button class="btn" id="qN">Hrát dál</button><button class="btn red" id="qY">Ukončit</button>`);
   $('qY').onclick=()=>{$('modal').classList.remove('on');addLost('u');go()};
   $('qN').onclick=()=>{$('modal').classList.remove('on');undo&&undo()}}
 $('road').onclick=e=>{const b=e.target.closest('.stop');if(!b||busy)return;const i=+b.dataset.i;if(i===S.m||!MONS[i])return;
@@ -535,13 +535,14 @@ $('road').onclick=e=>{const b=e.target.closest('.stop');if(!b||busy)return;const
   if(was){busy=true;msg(`Hra skončila. Přichází ${MONS[i].n}!`,'bad');walk(false,()=>{busy=false;msg(`Na louce čeká ${MONS[i].n} (${MONS[i].t}). Klikni na Ano u bručouna.`)})}
   else msg(`Na louce čeká ${MONS[i].n} (${MONS[i].t}). Klikni na Ano u bručouna.`)},null,true)};
 $('d1').innerHTML=$('d2').innerHTML=[1,2,3,4,5,6,7,8,9].map(v=>`<option value="${v}">${v}</option>`).join('');
-// změna nastavení vždy znamená novou sadu (s novou náročností se nesmí míchat starý postup)
-function changed(){savePref();const was=S.started||S.over;S=fresh();if(was&&!ZK){begin();msg('Nastavení se změnilo, začíná nová sada.','bad')}else{newQ();if(ZK)ask()}render();save()}
+// změna nastavení vždy znamená novou sadu, která čeká na Ano (s novou náročností se nesmí míchat starý postup)
+function changed(){savePref();const was=S.started||S.over;S=fresh();S.again=was&&!ZK;newQ();ask();if(was&&!ZK)msg('Nastavení se změnilo. Klikni na Ano u bručouna.');render();save()}
 $('d1').onchange=()=>{if(busy){render();return}const v=+$('d1').value;quitAsk(()=>{S.d1=v;if(S.d2>S.d1)S.d2=S.d1;changed()},render)};
 $('d2').onchange=()=>{if(busy){render();return}const v=+$('d2').value;quitAsk(()=>{S.d2=v;changed()},render)};
 $('pc').onchange=()=>{if(busy){render();return}const v=pcOf({pc:+$('pc').value});quitAsk(()=>{S.pc=v;S.stars=getStars();changed()},render)};
 $('lay').onchange=()=>{if(busy||isDiv()){$('lay').value=layNow();return}const v=$('lay').value;quitAsk(()=>{S.lay=v;changed()},render)};
-$('endb').onclick=()=>{if(busy)return;quitAsk(()=>{$('modal').classList.remove('on');S=fresh();if(ZK){newQ();ask();render();save()}else begin()},null,false,true)};
+// ukončená sada: nový příklad nesmí naskočit hned, ukáže se začátek a čeká se na Ano
+$('endb').onclick=()=>{if(busy)return;const was=S.started;quitAsk(()=>{$('modal').classList.remove('on');S=fresh();if(ZK||was){S.again=!ZK;newQ();ask();render();save()}else begin()})};
 // výchozí je tmavý vzhled; světlý jen po ručním přepnutí
 const curTheme=()=>document.documentElement.dataset.theme==='light'?'light':'dark';
 const showTheme=()=>document.querySelectorAll('#theme button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===curTheme()));

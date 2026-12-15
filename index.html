@@ -317,7 +317,10 @@ const R10=n=>r(10**(n-1),10**n-1);
 function gen(){
   const op=pick(MONS[S.m].o),d1=S.d1||1,d2=Math.min(S.d2||1,d1,op==='*'&&MONS[S.m].f==='rock'?2:9);
   let a=R10(d1),b=R10(d2);
-  if(op==='/'){b=Math.max(2,b);const lo=Math.max(1,Math.ceil(10**(d1-1)/b)),hi=Math.floor((10**d1-1)/b);const c=hi>=lo?r(lo,hi):r(1,9);return{a:b*c,b,op,res:String(c)}}
+  // dělení: dělitel ani podíl nikdy není 1 (žádné 7 : 1 ani 7 : 7); dělitel nejvýš polovina největšího dělence, aby podíl mohl být aspoň 2
+  if(op==='/'){const top=10**d1-1;b=r(Math.max(2,10**(d2-1)),Math.min(10**d2-1,Math.floor(top/2)));const lo=Math.max(2,Math.ceil(10**(d1-1)/b)),hi=Math.floor(top/b);const c=r(lo,hi);return{a:b*c,b,op,res:String(c)}}
+  // násobení: činitel nikdy není 1 (žádné 1 × 7 ani 7 × 1)
+  if(op==='*'){if(d1===1)a=r(2,9);if(d2===1)b=r(2,9)}
   if(op==='-'&&b>a)[a,b]=[b,a];
   const res=op==='*'?String(BigInt(a)*BigInt(b)):String(op==='+'?a+b:a-b);
   return{a,b,op,res};
@@ -597,8 +600,8 @@ const chybSum=A=>{const f=k=>A.reduce((a,e)=>a+(e[k]||0),0),q=f('q'),fix=f('fix'
 function stat10(m,n){const W=prev10().filter(Boolean),T=getTrain();let ms=0;
   Object.keys(T).forEach(k=>{const p=k.split('|');if(p[0]==='m'+m&&pcOf({pc:+p[4]})===n)W.forEach(d=>ms+=T[k][d]||0)});
   return{m,n,ms,day:W.length?ms/W.length:0,...chybSum(chybSets(e=>e.m===m&&pcOf(e)===n))}}
-// podíl chyb (opravené + NEVÍM) a za lomítkem počet příkladů: prvních 5 dní, další 3 a poslední 2
-const chybTxt=x=>`${pct(x.bad,x.q)} % / ${x.q}`,chybDet=x=>[x.fix?`opraveno ${x.fix}`:'',x.nev?`NEVÍM ${x.nev}`:'',x.zr?`zrušeno po chybě ${x.zr}`:''].filter(Boolean).join(', ');
+// podíl chyb (opravené + NEVÍM) a za „z“ počet příkladů: prvních 5 dní, další 3 a poslední 2
+const chybTxt=x=>`${pct(x.bad,x.q)} % z ${x.q}`,chybDet=x=>[x.fix?`opraveno ${x.fix}`:'',x.nev?`NEVÍM ${x.nev}`:'',x.zr?`zrušeno po chybě ${x.zr}`:''].filter(Boolean).join(', ');
 function chybDny(ok){const D=prev10(true),S10=chybSets(ok);
   return`<p class="rs10 chd"><span>Chyby / příkladů:</span>${[['prvních 5 dní',0,5],['další 3 dny',5,8],['poslední 2 dny',8,10]].map(([t,a,b])=>{const W=D.slice(a,b),x=chybSum(S10.filter(e=>W.includes(dayKey(new Date(e.t)))));
     return`<span>${t} <b>${x.q?chybTxt(x):'nehrál'}</b></span>`}).join('')}</p>`}
@@ -608,7 +611,7 @@ function rekordy(jen){
   const td=dayKey(new Date()),A=getLog().filter(e=>MONS[e.m]),kdy=t=>dayKey(new Date(t))===td?'<b>dnes</b>':new Date(t).toLocaleDateString('cs-CZ',{day:'numeric',month:'numeric'});
   const out=MONS.map((M,i)=>{const B=A.filter(e=>e.m===i);if(!B.length&&(jen||!chybSets(e=>e.m===i).length))return'';
     return`<div class="rek">${PCS.map(n=>{const g=B.filter(e=>pcOf(e)===n).sort(rank).slice(0,5);if(!g.length&&(jen||!stat10(i,n).q))return'';
-      return`<h4>${hz(n)} ${M.n} ${M.s} · ${n} příkladů</h4>${jen?'':(x=>`<p class="rs10"><span>Trénink za 10 dní: <b>${dur(x.ms)}</b></span><span>Na den: <b>${dur(x.day)}</b></span><span>Chyby celkem: <b>${x.q?chybTxt(x)+(x.bad?` (${chybDet(x)})`:''):'–'}</b></span>${x.vz?`<span>Vzdal se: <b>${x.vz}×</b></span>`:''}${x.uk?`<span>Ukončil sadu: <b>${x.uk}×</b></span>`:''}</p>`)(stat10(i,n))}${jen?'':chybDny(e=>e.m===i&&pcOf(e)===n)}${g.length?`<div class="rw"><table class="ttab"><tr><th>#</th><th>Kdy</th><th>Hodnocení</th><th>Chyby</th><th>Na příklad</th></tr>${g.map((e,j)=>`<tr><td>${j+1}.</td><td>${kdy(e.t)}</td><td>${e.ok1}${hz(n)}/${e.q}</td><td${e.nev?' class="ch"':''}>${e.nev?chyb(e.nev):'bez chyby'}</td><td>${e.tt?secs(e.tt/e.q):'–'}</td></tr>`).join('')}</table></div>`:'<p class="tz">Zatím žádná dohraná sada.</p>'}`}).join('')}</div>`}).join('');
+      return`<h4>${hz(n)} ${M.n} ${M.s} · ${n} příkladů</h4>${jen?'':(x=>`<p class="rs10"><span>Trénink za 10 dní: <b>${dur(x.ms)}</b></span><span>Na den: <b>${dur(x.day)}</b></span><span>Chyby celkem: <b>${x.q?chybTxt(x)+(x.bad?` (${chybDet(x)})`:''):'–'}</b></span>${x.vz?`<span>Vzdal se: <b>${x.vz}×</b></span>`:''}${x.uk?`<span>Ukončil sadu: <b>${x.uk}×</b></span>`:''}</p>`)(stat10(i,n))}${jen?'':chybDny(e=>e.m===i&&pcOf(e)===n)}${g.length?`<div class="rw"><table class="ttab"><tr><th>#</th><th>Kdy</th><th>Hodnocení</th><th>Chyby</th><th>Na příklad</th></tr>${g.map((e,j)=>`<tr><td>${j+1}.</td><td>${kdy(e.t)}</td><td>${e.ok1}${hz(n)}${e.q}</td><td${e.nev?' class="ch"':''}>${e.nev?chyb(e.nev):'bez chyby'}</td><td>${e.tt?secs(e.tt/e.q):'–'}</td></tr>`).join('')}</table></div>`:'<p class="tz">Zatím žádná dohraná sada.</p>'}`}).join('')}</div>`}).join('');
   return out||'<p class="tz">Zatím žádný výsledek.</p>'}
 // Dnes: jak si vedl dnes (minuty, dohrané sady, nejlepší sada, chyby); do „10 dní“ se dnešek přidá až po půlnoci, rekordy se zapisují hned
 function dnes(){const td=dayKey(new Date()),T=getTrain(),isT=e=>MONS[e.m]&&dayKey(new Date(e.t))===td;
@@ -617,7 +620,7 @@ function dnes(){const td=dayKey(new Date()),T=getTrain(),isT=e=>MONS[e.m]&&dayKe
   if(!all&&!S1.length&&!L1.length)return'<p class="tz">Dnes zatím nehrál.</p>';
   const out=MONS.map((M,i)=>PCS.map(n=>{const g=S1.filter(e=>e.m===i&&pcOf(e)===n),x=chybSum(g.concat(L1.filter(e=>e.m===i&&pcOf(e)===n))),ms=msOf(i,n);
     if(!g.length&&!x.q&&!ms)return'';const b=g.slice().sort(rank)[0];
-    return`<h4>${hz(n)} ${M.n} ${M.s} · ${n} příkladů</h4><p class="rs10"><span>Dnes: <b>${dur(ms)}</b></span><span>Dohráno: <b>${g.length}×</b></span>${b?`<span>Nejlepší: <b>${b.ok1}${hz(n)}/${b.q}, ${b.nev?chyb(b.nev):'bez chyby'}${b.tt?', '+secs(b.tt/b.q)+' na příklad':''}</b></span>`:''}<span>Chyby: <b>${x.q?chybTxt(x)+(x.bad?` (${chybDet(x)})`:''):'–'}</b></span>${x.vz?`<span>Vzdal se: <b>${x.vz}×</b></span>`:''}${x.uk?`<span>Ukončil sadu: <b>${x.uk}×</b></span>`:''}</p>`}).join('')).filter(Boolean);
+    return`<h4>${hz(n)} ${M.n} ${M.s} · ${n} příkladů</h4><p class="rs10"><span>Dnes: <b>${dur(ms)}</b></span><span>Dohráno: <b>${g.length}×</b></span>${b?`<span>Nejlepší: <b>${b.ok1}${hz(n)}${b.q}, ${b.nev?chyb(b.nev):'bez chyby'}${b.tt?', '+secs(b.tt/b.q)+' na příklad':''}</b></span>`:''}<span>Chyby: <b>${x.q?chybTxt(x)+(x.bad?` (${chybDet(x)})`:''):'–'}</b></span>${x.vz?`<span>Vzdal se: <b>${x.vz}×</b></span>`:''}${x.uk?`<span>Ukončil sadu: <b>${x.uk}×</b></span>`:''}</p>`}).join('')).filter(Boolean);
   return`<p class="rs10"><span>Dnes celkem: <b>${all?durM(all):'0 minut'}</b>${all>=CIL?' ✓ splnil cíl 10 minut':''}</span></p>${out.length?`<div class="rek">${out.join('')}</div>`:''}`}
 // okno Trénink dnes: jak si vedl dnes a rekordy (5 nejlepších, dnešní označené „dnes“)
 function todayReport(){
@@ -669,7 +672,7 @@ function trainReport(){
 <div class="tbx"><div class="tmain"><h3>Hlavně trénoval</h3>${main.length?main.map(c=>`<p>${nm(c)}<br>${durM(c.ms)} · ${pct(c.ms,total)} % času</p>`).join(''):'<p>Zatím nic.</p>'}</div>
 <div class="tmain sh"><h3>Hlavně by měl</h3><p>${should}</p></div></div>
 <h3>Kolik trénoval každý den</h3><div class="cal">${D.map((d,i)=>`<div${d<from?' class="pre"':''} title="${dd(d)}: ${d<from?'před začátkem':perDay[i]?durM(perDay[i]):'netrénoval'}"><i style="height:${perDay[i]?Math.max(4,perDay[i]/maxD*100):0}%" class="${perDay[i]>=CIL?'ok':perDay[i]?'lo':''}"></i><span>${perDay[i]?Math.round(perDay[i]/60000):'–'}</span><small>${dd(d)}</small></div>`).join('')}</div><p class="tz">Číslo nad dnem jsou minuty. Zelená: splnil cíl 10 minut.</p>
-<h3>Rekordy a trénink</h3><p class="tz">Trénink a chyby jsou za 10 předchozích dní bez dneška, dnešek se započítá zítra. Chyby: kolik procent příkladů muselo být opraveno, skončilo NEVÍM nebo bylo zrušeno po chybném výsledku / z kolika příkladů. Počítají se i chyby ze sad, kde se šašek vzdal nebo je hráč sám ukončil. Nepočítá se jen sada ukončená při prvním příkladu, když v něm ještě nebyla chyba.</p>${rekordy()}
+<h3>Rekordy a trénink</h3><p class="tz">Trénink a chyby jsou za 10 předchozích dní bez dneška, dnešek se započítá zítra. Chyby: kolik procent příkladů muselo být opraveno, skončilo NEVÍM nebo bylo zrušeno po chybném výsledku, a z kolika příkladů. Počítají se i chyby ze sad, kde se šašek vzdal nebo je hráč sám ukončil. Nepočítá se jen sada ukončená při prvním příkladu, když v něm ještě nebyla chyba.</p>${rekordy()}
 <h3>Kde bylo nejvíc chyb</h3>${chybovost()}<p class="tz">Všichni bručouni dohromady:</p>${chybDny(()=>true)}
 <h3>Podle bručounů</h3><table class="ttab"><tr><th>Bručoun</th><th>Čas</th><th>Sad</th><th>Náročností</th><th>Nejtěžší, co zkoušel</th></tr>${mon.map(x=>`<tr${!x.ms?' class="zr"':''}><td>${x.M.n} ${x.M.s}</td><td>${x.ms?durM(x.ms):'netrénoval'}</td><td>${x.n}</td><td>${x.kinds||'–'}</td><td class="lv">${x.top?lvlTxt(x.top):'–'}</td></tr>`).join('')}</table>
 <h3>Náročnost, kterou zkoušel</h3>${lvl.length?`<table class="ttab tlv"><tr><th>Bručoun</th><th>Náročnost</th><th>Příkladů</th><th>Čas</th><th>Sad</th><th>Napoprvé</th><th>Chyby</th><th>Na příklad</th><th>Vývoj</th></tr>${lvl.map(c=>`<tr><td>${c.M.n} ${c.M.s}</td><td class="lv">${lvlTxt(c)}</td><td>${c.pc} ${hz(c.pc)}</td><td>${durM(c.ms)}</td><td>${c.n}</td><td>${c.q?c.p+' %':'–'}</td><td${c.nev?' class="dn"':''}>${c.q?(c.nev?chyb(c.nev):'bez chyby'):'–'}</td><td>${c.q?secs(c.per):'–'}</td><td>${trS[c.tr]}</td></tr>`).join('')}</table>`:'<p class="tz">Zatím nic.</p>'}
@@ -717,7 +720,7 @@ function best(){
   const LY=layNow(),k=gkey({m:S.m,lay:LY,d1:S.d1,d2:S.d2,pc:S.pc});
   const A=getLog().filter(e=>gkey(e)===k),L=A.slice().sort(rank).slice(0,5),nt=Math.max(0,...A.map(e=>e.t));
   const kdy=t=>{const d=new Date(t);return d.toLocaleDateString('cs-CZ',{day:'numeric',month:'numeric'})+' '+d.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'})};
-  $('best').innerHTML=`<h4>Nejlepší výsledky · ${S.pc} příkladů ${hz(S.pc)}</h4>`+(L.length?`<table><tr><th>#</th><th>Kdy</th><th>Hodnocení</th><th>Chyby</th><th>Na příklad</th></tr>${L.map((e,i)=>`<tr${e.t===nt?' class="nw1" title="Poslední výsledek"':''}><td>${i+1}.</td><td>${kdy(e.t)}</td><td class="hv">${e.ok1}${hz(S.pc)}/${e.q}</td><td${e.nev?' class="ch"':''}>${e.nev?chyb(e.nev):'bez chyby'}</td><td>${e.tt?secs(e.tt/e.q):'–'}</td></tr>`).join('')}</table>`:'<p>Zatím žádný výsledek.</p>')+trainHTML(k);
+  $('best').innerHTML=`<h4>Nejlepší výsledky · ${S.pc} příkladů ${hz(S.pc)}</h4>`+(L.length?`<table><tr><th>#</th><th>Kdy</th><th>Hodnocení</th><th>Chyby</th><th>Na příklad</th></tr>${L.map((e,i)=>`<tr${e.t===nt?' class="nw1" title="Poslední výsledek"':''}><td>${i+1}.</td><td>${kdy(e.t)}</td><td class="hv">${e.ok1}${hz(S.pc)}${e.q}</td><td${e.nev?' class="ch"':''}>${e.nev?chyb(e.nev):'bez chyby'}</td><td>${e.tt?secs(e.tt/e.q):'–'}</td></tr>`).join('')}</table>`:'<p>Zatím žádný výsledek.</p>')+trainHTML(k);
 }
 // čas tréninku po dnech pro každou kombinaci (bručoun, zápis, číslice)
 const dayKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');

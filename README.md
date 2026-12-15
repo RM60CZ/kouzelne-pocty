@@ -17,8 +17,15 @@ Hra je jeden soubor `index.html`, stačí ho otevřít v prohlížeči.
 - Dokud rodič nezaloží žádné dítě, hra běží bez přihlašování (nahoře je „Nepřihlášený“) a výsledky i trénink
   ukládá a ukazuje. Po založení prvního dítěte nepřihlášené výsledky zmizí a dítě začíná od nuly.
 - Rodičovský přístup: dvojklik na bručouna vpravo. Poprvé se nastaví rodičovský kód.
+- PIN dítěte má vždy 4 číslice, rodičovský kód 6 číslic; víc se do pole napsat nedá. Rodičovský režim slouží
+  jen ke správě, kdo chce hrát (i rodič), přihlásí se jako dítě.
 - V rodičovském režimu se zakládají děti s PINem; pak se každé dítě přihlašuje svým PINem
   a výsledky má zvlášť. Mazat výsledky může jen rodič.
+- Po otevření hry je nahoře vždy „Nepřihlášený“ a hraje se dál tam, kde naposledy skončil nepřihlášený.
+  Jsou-li založené děti, je pod nápisem tlačítko Přihlásit: jména pod sebou, PIN, a dítě má své výsledky
+  i nastavení (počet příkladů, číslice, zápis, bručoun). Rozehraný příklad se nepamatuje.
+- Pevný rodičovský kód autora je přímo v `index.html` (jen jako otisk) a otevře rodičovský režim vždy a na každém zařízení,
+  i když je rodičovský kód zamčený.
 - Centrální kódy jsou dva, oba otevřou rodičovský režim na každém zařízení a na velikosti písmen nezáleží.
   Jeden z nich je zároveň mazací (viz níže). V repozitáři jsou jen jejich otisky v souboru `centralni-kod.json`; nový soubor vytvoří stránka `centralni-kod.html` (mazací kód zachová).
 

@@ -310,17 +310,18 @@ const $=id=>document.getElementById(id);
 let S;
 let ZK=false; // zkoušení dětí (zkratka): hra běží normálně, ale nic se nezapisuje
 
-// ===== ÚLOŽIŠTĚ: data každého dítěte zvlášť (klíč kp-<id>-...), nic se neposílá ven =====
-let CUR=null,GUEST=false; // přihlášené dítě; GUEST: děti jsou založené, ale hraje nepřihlášený (data zvlášť pod kp-nep-...)
-const KID=['kp-lay','kp-d1','kp-d2','kp-dm','kp-theme','kp-log','kp-train','kp-sets','kp-vzd','kp-stars','kp-stars10','kp-stars5','kp-pc','kp-start','kp-state'];
-const MEM={},skey=k=>{const p=CUR||(GUEST?'nep':null);return p&&KID.includes(k)?'kp-'+p+'-'+k.slice(3):k};
+// ===== ÚLOŽIŠTĚ: data každého dítěte zvlášť (klíč kn-<id>-...), nic se neposílá ven =====
+let CUR=null,GUEST=false; // přihlášené dítě; GUEST: děti jsou založené, ale hraje nepřihlášený (data zvlášť pod kn-nep-...)
+const KID=['kn-lay','kn-d1','kn-d2','kn-dm','kn-theme','kn-log','kn-train','kn-sets','kn-vzd','kn-stars','kn-stars10','kn-stars5','kn-pc','kn-start','kn-state'];
+// klíče v prohlížeči mají předponu kn- (ne kp-): nová verze běží na stejné adrese rm60cz.github.io jako hra pro děti a nesmí sdílet její data
+const MEM={},skey=k=>{const p=CUR||(GUEST?'nep':null);return p&&KID.includes(k)?'kn-'+p+'-'+k.slice(3):k};
 const ST={get(k){k=skey(k);try{const v=localStorage.getItem(k);if(v!=null)return v}catch(e){}return k in MEM?MEM[k]:null},
   set(k,v){k=skey(k);v=String(v);MEM[k]=v;try{localStorage.setItem(k,v)}catch(e){}}};
 const dropKeys=pre=>{Object.keys(MEM).forEach(k=>{if(k.startsWith(pre))delete MEM[k]});try{Object.keys(localStorage).forEach(k=>{if(k.startsWith(pre))localStorage.removeItem(k)})}catch(e){}};
 const dg=k=>{const v=+ST.get(k);return v>=1&&v<=9?Math.floor(v):1};
 const dmOf=v=>{v=+v;return v>=0&&v<=4?Math.floor(v):0};
-const pref=()=>{try{const l=ST.get('kp-lay');return{lay:l==='v'?'v':'h',d1:dg('kp-d1'),d2:dg('kp-d2'),dm:dmOf(ST.get('kp-dm')),pc:PCS.includes(+ST.get('kp-pc'))?+ST.get('kp-pc'):5}}catch(e){return{lay:'h',d1:1,d2:1,dm:0,pc:5}}};
-const savePref=()=>{try{ST.set('kp-lay',S.lay);ST.set('kp-d1',S.d1);ST.set('kp-d2',S.d2);ST.set('kp-dm',S.dm);ST.set('kp-pc',S.pc)}catch(e){}};
+const pref=()=>{try{const l=ST.get('kn-lay');return{lay:l==='v'?'v':'h',d1:dg('kn-d1'),d2:dg('kn-d2'),dm:dmOf(ST.get('kn-dm')),pc:PCS.includes(+ST.get('kn-pc'))?+ST.get('kn-pc'):5}}catch(e){return{lay:'h',d1:1,d2:1,dm:0,pc:5}}};
+const savePref=()=>{try{ST.set('kn-lay',S.lay);ST.set('kn-d1',S.d1);ST.set('kn-d2',S.d2);ST.set('kn-dm',S.dm);ST.set('kn-pc',S.pc)}catch(e){}};
 const fresh=()=>({...pref(),...(S?{lay:S.lay,d1:S.d1,d2:S.d2,dm:S.dm|0,pc:S.pc}:{}),started:false,m:S&&MONS[S.m]?S.m:0,mhp:S?S.pc:pref().pc,hhp:LIVES[S?S.pc:pref().pc],streak:0,stars:S&&Array.isArray(S.stars)?S.stars:[],q:null,ans:'',rec:{q:0,ok1:0,fix:0,nev:0},heroSad:false,monSad:false,iceHero:[],iceMon:[],qt:0,ft:0});
 
 const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -406,7 +407,7 @@ function render(){
   $('road').innerHTML=MONS.map((x,i)=>`<button type="button" class="stop${i===S.m?' now':''}" data-i="${i}" aria-pressed="${i===S.m}" title="Koulovat s bručounem ${x.n} (${x.t})"><span class="dot" style="background:${x.c}">${i+1}</span>${x.n}<span class="sg" aria-label="${x.t}">${x.s}</span><span class="st">${S.stars[i]?S.stars[i]+hz(S.pc):''}</span></button>`).join('');
 }
 // ukládá se jen vybraný bručoun; rozehraná sada se po znovunačtení nezachovává
-function save(){try{ST.set('kp-state',JSON.stringify({m:S.m}))}catch(e){}}
+function save(){try{ST.set('kn-state',JSON.stringify({m:S.m}))}catch(e){}}
 
 function say(id){const A=$('arena'),[x,y]=pt($(id),id==='hero'?.95:.1,.18),b=document.createElement('div');b.className='say';b.textContent=pick(['Bŕŕŕ!','Bŕŕŕŕ!','Bŕŕŕ, zima!','Bŕŕŕŕŕ!']);b.style.left=Math.max(70,Math.min(A.clientWidth-70,x))+'px';b.style.top=Math.max(48,y)+'px';A.appendChild(b);setTimeout(()=>b.remove(),1300)}
 function pop(txt,side,good){const p=document.createElement('div');p.className='pop'+(good?' g':'');p.textContent=txt;p.style[side]='16%';$('arena').appendChild(p);setTimeout(()=>p.remove(),950)}
@@ -599,25 +600,25 @@ $('endb').onclick=()=>{if(busy)return;const was=S.started;quitAsk(()=>{$('modal'
 // výchozí je tmavý vzhled; světlý jen po ručním přepnutí
 const curTheme=()=>document.documentElement.dataset.theme==='light'?'light':'dark';
 const showTheme=()=>document.querySelectorAll('#theme button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===curTheme()));
-const applyTheme=()=>{if(ST.get('kp-theme')==='light')document.documentElement.dataset.theme='light';else delete document.documentElement.dataset.theme;showTheme()};
+const applyTheme=()=>{if(ST.get('kn-theme')==='light')document.documentElement.dataset.theme='light';else delete document.documentElement.dataset.theme;showTheme()};
 applyTheme();
-$('theme').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.documentElement.dataset.theme=b.dataset.t;try{ST.set('kp-theme',b.dataset.t)}catch(e){}showTheme()};
+$('theme').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.documentElement.dataset.theme=b.dataset.t;try{ST.set('kn-theme',b.dataset.t)}catch(e){}showTheme()};
 // ===== TRÉNINK: shrnutí posledních 10 dní pro rodiče a učitele =====
 // každá dohraná sada se ukládá zvlášť, drží se jen dnešek a 10 předchozích dní
 // hvězdičky u bručounů: vlastní klíč, aby se synchronizovaly a smazaly i v cloudu
-const starKey=()=>'kp-stars'+(S.pc===15?'':S.pc);
+const starKey=()=>'kn-stars'+(S.pc===15?'':S.pc);
 const getStars=()=>{try{const a=JSON.parse(ST.get(starKey())||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
 const saveStars=()=>{try{ST.set(starKey(),JSON.stringify(S.stars))}catch(e){}};
-const getSets=()=>{try{const a=JSON.parse(ST.get('kp-sets')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
+const getSets=()=>{try{const a=JSON.parse(ST.get('kn-sets')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
 function addSet(){const R=S.rec;if(!R||!R.q)return;const old=from10();
   const A=getSets().filter(e=>dayKey(new Date(e.t))>=old);
   A.push({t:Date.now(),m:S.m,lay:layKey(),d1:S.d1,d2:S.d2,pc:S.pc,q:R.q,ok1:R.ok1,fix:R.fix,nev:R.nev,tt:S.ft});
-  try{ST.set('kp-sets',JSON.stringify(A))}catch(e){}}
+  try{ST.set('kn-sets',JSON.stringify(A))}catch(e){}}
 // nedohrané sady (šašek se vzdal = v, hráč ji ukončil změnou nebo NOVOU HROU = u): jen pro statistiku chyb, ne do rekordů, hvězdiček ani času
 // rozdělaný příklad se počítá, jen když už v něm byl napsaný celý a chybný výsledek (S.miss) = zr; první příklad bez chyby se tedy nepočítá
-const getLost=()=>{try{const a=JSON.parse(ST.get('kp-vzd')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
+const getLost=()=>{try{const a=JSON.parse(ST.get('kn-vzd')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
 function addLost(end){const R=S.rec;const zr=S.miss?1:0;if(ZK||!R||!R.q&&!zr)return;const old=from10(),A=getLost().filter(e=>dayKey(new Date(e.t))>=old);
-  A.push({t:Date.now(),m:S.m,lay:layKey(),d1:S.d1,d2:S.d2,pc:S.pc,q:R.q+zr,ok1:R.ok1,fix:R.fix,nev:R.nev,zr,end});ST.set('kp-vzd',JSON.stringify(A))}
+  A.push({t:Date.now(),m:S.m,lay:layKey(),d1:S.d1,d2:S.d2,pc:S.pc,q:R.q+zr,ok1:R.ok1,fix:R.fix,nev:R.nev,zr,end});ST.set('kn-vzd',JSON.stringify(A))}
 const CIL=10*60000; // denní cíl: 10 minut
 const durM=ms=>ms<60000?Math.round(ms/1000)+' s':ms<3600000?Math.round(ms/60000)+' min':Math.floor(ms/3600000)+' h '+Math.round(ms%3600000/60000)+' min';
 const comboTxt=(m,lay,d1,d2)=>{const M=MONS[m];return`${M.n} ${M.s} (${M.t}), ${d1} a ${d2} ${d2>=2&&d2<=4?'číslice':d2===1&&d1===1?'číslice':'číslic'}${M.o.includes('/')?'':lay==='v'?', pod sebou':', vedle sebe'}`};
@@ -740,12 +741,12 @@ $('helpb').onclick=()=>{if(busy||$('modal').classList.contains('on'))return;
 </ol><button class="btn" id="mHelpOk">Rozumím</button>`,true);
   $('box').classList.add('hlp');$('mHelpOk').onclick=()=>$('modal').classList.remove('on')};
 
-const getLog=()=>{try{const l=JSON.parse(ST.get('kp-log')||'[]');return Array.isArray(l)?l:[]}catch(e){return[]}};
+const getLog=()=>{try{const l=JSON.parse(ST.get('kn-log')||'[]');return Array.isArray(l)?l:[]}catch(e){return[]}};
 // zapisuje se jen dohraná sada (bručoun odešel)
 function logGame(){
   const R=S.rec;if(!R||!R.q)return;
   const L=getLog();const now=Date.now();L.push({t:now,m:S.m,lay:layKey(),d1:S.d1,d2:S.d2,pc:S.pc,tt:S.ft,q:R.q,ok1:R.ok1,fix:R.fix,nev:R.nev});
-  const P=prune(L);try{ST.set('kp-log',JSON.stringify(P))}catch(e){}
+  const P=prune(L);try{ST.set('kn-log',JSON.stringify(P))}catch(e){}
   return P.some(e=>e.t===now);
 }
 // starší výsledky bez změřeného času (0) patří až za změřené
@@ -762,17 +763,17 @@ let TRN=null,trDirty=false;
 // čas tréninku se drží jen za dnešek a 10 předchozích dní; 5 nejlepších výsledků se nemaže
 const from10=()=>{const n=new Date();return dayKey(new Date(n.getFullYear(),n.getMonth(),n.getDate()-10))};
 function trainTrim(T){const old=from10();let ch=false;Object.keys(T).forEach(k=>{const o=T[k];Object.keys(o).forEach(d=>{if(d<old){delete o[d];ch=true}});if(!Object.keys(o).length){delete T[k];ch=true}});return ch}
-const getTrain=()=>{if(!TRN){try{TRN=JSON.parse(ST.get('kp-train')||'{}')||{}}catch(e){TRN={}}if(trainTrim(TRN))trDirty=true}return TRN};
+const getTrain=()=>{if(!TRN){try{TRN=JSON.parse(ST.get('kn-train')||'{}')||{}}catch(e){TRN={}}if(trainTrim(TRN))trDirty=true}return TRN};
 // začátek hodnocení = den první dohrané sady (po smazání výsledků se počítá znovu od nuly)
-const startDay=()=>{const v=ST.get('kp-start');return/^\d{4}-\d\d-\d\d$/.test(v||'')?v:null};
+const startDay=()=>{const v=ST.get('kn-start');return/^\d{4}-\d\d-\d\d$/.test(v||'')?v:null};
 // dny, za které se hodnotí: od začátku, nejvýš posledních 10
 function evalDays(){const st=startDay(),n=new Date();if(!st)return[];return[...Array(10)].map((_,i)=>dayKey(new Date(n.getFullYear(),n.getMonth(),n.getDate()-9+i))).filter(d=>d>=st)}
 const zaDny=N=>N<=1?'dnes':N<5?`za poslední ${N} dny`:`za posledních ${N} dní`;
 // čas rozehrané sady se drží stranou a do tréninku se připíše až po dohrání; nedohraná sada (i když se šašek vzdá) se nepočítá
 let PEND={};
 function trainAdd(dt){const d=dayKey(new Date());PEND[d]=(PEND[d]||0)+dt}
-function trainCommit(){if(!startDay())ST.set('kp-start',dayKey(new Date()));const T=getTrain(),k=gkey({m:S.m,lay:layKey(),d1:S.d1,d2:S.d2,pc:S.pc});Object.keys(PEND).forEach(d=>{(T[k]=T[k]||{})[d]=(T[k][d]||0)+PEND[d]});PEND={};trDirty=true;trainFlush()}
-function trainFlush(){if(!trDirty)return;trDirty=false;const T=getTrain();trainTrim(T);try{ST.set('kp-train',JSON.stringify(T))}catch(e){}}
+function trainCommit(){if(!startDay())ST.set('kn-start',dayKey(new Date()));const T=getTrain(),k=gkey({m:S.m,lay:layKey(),d1:S.d1,d2:S.d2,pc:S.pc});Object.keys(PEND).forEach(d=>{(T[k]=T[k]||{})[d]=(T[k][d]||0)+PEND[d]});PEND={};trDirty=true;trainFlush()}
+function trainFlush(){if(!trDirty)return;trDirty=false;const T=getTrain();trainTrim(T);try{ST.set('kn-train',JSON.stringify(T))}catch(e){}}
 setInterval(trainFlush,5000);addEventListener('pagehide',trainFlush);
 const dur=ms=>{const s=Math.round(ms/1000);if(s<60)return s+' s';const m=Math.floor(s/60);if(m<60)return m+' min '+(s%60)+' s';return Math.floor(m/60)+' h '+(m%60)+' min'};
 function trainHTML(k){
@@ -802,7 +803,7 @@ document.addEventListener('keydown',e=>{
 // spustí hru přihlášenému dítěti; rozehraná sada se nikdy nezachovává, pamatuje se jen bručoun, hvězdičky a nastavení
 function start(){
   ZK=false;S=null;S=fresh();let saved=null;
-  try{saved=JSON.parse(ST.get('kp-state')||'null')}catch(e){}
+  try{saved=JSON.parse(ST.get('kn-state')||'null')}catch(e){}
   if(saved&&MONS[saved.m])S.m=saved.m;
   S.stars=getStars();S=fresh();
   newQ();ask();save();render();
@@ -823,10 +824,10 @@ async function mkHash(code,salt,it=150000){salt=salt||crypto.getRandomValues(new
 async function okHash(code,st){try{const[t,it,sa]=String(st||'').split('$');return t==='pbkdf2'&&await mkHash(code,ub64(sa),+it)===st}catch(e){return false}}
 const MAXF=5,PIDLE=2*60000,KIDLE=5*60000;
 let DEV;
-const loadDev=()=>{try{DEV=JSON.parse(localStorage.getItem('kp-dev')||'null')}catch(e){}if(!DEV||!Array.isArray(DEV.kids))DEV={parent:null,pfail:0,kids:[]}};
-const saveDev=()=>{try{localStorage.setItem('kp-dev',JSON.stringify(DEV))}catch(e){}};
-const centralHash=()=>{try{return localStorage.getItem('kp-central')}catch(e){return null}};
-const wipeHash=()=>{try{return localStorage.getItem('kp-wipe')}catch(e){return null}};
+const loadDev=()=>{try{DEV=JSON.parse(localStorage.getItem('kn-dev')||'null')}catch(e){}if(!DEV||!Array.isArray(DEV.kids))DEV={parent:null,pfail:0,kids:[]}};
+const saveDev=()=>{try{localStorage.setItem('kn-dev',JSON.stringify(DEV))}catch(e){}};
+const centralHash=()=>{try{return localStorage.getItem('kn-central')}catch(e){return null}};
+const wipeHash=()=>{try{return localStorage.getItem('kn-wipe')}catch(e){return null}};
 // centrální kódy jsou dva (druhý je zároveň mazací), na velikosti písmen nezáleží
 const okCentral=async c=>{c=c.trim().toLowerCase();return await okHash(c,centralHash())||await okHash(c,wipeHash())};
 // pevný rodičovský kód uživatele: platí vždy a na každém zařízení (i při zamčeném rodičovském kódu); ve zdroji je jen otisk
@@ -835,10 +836,10 @@ const okFixed=c=>okHash(c.trim(),FIXP);
 // vymaže úplně vše na tomto zařízení: výsledky, Trénink, hvězdičky, nastavení, děti i rodičovský kód; zůstanou jen otisky centrálních kódů
 function wipeAll(){trDirty=false;PEND={};TRN=null;if(S)S.started=false;
   Object.keys(MEM).forEach(k=>delete MEM[k]);
-  try{Object.keys(localStorage).forEach(k=>{if(k.startsWith('kp-')&&k!=='kp-central'&&k!=='kp-wipe')localStorage.removeItem(k)})}catch(e){}
+  try{Object.keys(localStorage).forEach(k=>{if(k.startsWith('kn-')&&k!=='kn-central'&&k!=='kn-wipe')localStorage.removeItem(k)})}catch(e){}
   location.reload()}
 // centrální kód: načte se z GitHubu při každém spuštění a pamatuje se pro hraní bez internetu
-async function loadCentral(){try{const r=await fetch('centralni-kod.json',{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&typeof j.hash==='string'&&j.hash.startsWith('pbkdf2$')){localStorage.setItem('kp-central',j.hash);if(typeof j.wipe==='string'&&j.wipe.startsWith('pbkdf2$'))localStorage.setItem('kp-wipe',j.wipe);else localStorage.removeItem('kp-wipe')}}}catch(e){}}
+async function loadCentral(){try{const r=await fetch('centralni-kod.json',{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&typeof j.hash==='string'&&j.hash.startsWith('pbkdf2$')){localStorage.setItem('kn-central',j.hash);if(typeof j.wipe==='string'&&j.wipe.startsWith('pbkdf2$'))localStorage.setItem('kn-wipe',j.wipe);else localStorage.removeItem('kn-wipe')}}}catch(e){}}
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const kidById=id=>DEV.kids.find(k=>k.id===id);
 const profiles=()=>DEV.kids.length>0;
@@ -966,11 +967,11 @@ function panel(note){PM=true;G={mode:'panel'};lastAct=Date.now();const K=DEV.kid
     else if(a==='add')scrKid(null,'add');
     else if(a==='unl'){k.fail=0;saveDev();panel(`Odblokováno: ${k.name}`)}
     else if(a==='res')confirmG(`Vynulovat výsledky${k?': '+k.name:''}? Smažou se nejlepší výsledky, hvězdičky i Trénink a nejde to vrátit.`,()=>{resetData(k?k.id:null);panel('Výsledky jsou vynulované.')});
-    // Nepřihlášený je jen stav, odebrat ho nejde; vynulovat jeho výsledky ano (data kp-nep-...)
+    // Nepřihlášený je jen stav, odebrat ho nejde; vynulovat jeho výsledky ano (data kn-nep-...)
     else if(a==='resn')confirmG('Vynulovat výsledky Nepřihlášeného? Smažou se nejlepší výsledky, hvězdičky i Trénink a nejde to vrátit.',()=>{resetData('nep');panel('Výsledky Nepřihlášeného jsou vynulované.')});
     else if(a==='resall')confirmG('Vynulovat výsledky všem dětem i Nepřihlášenému? Děti zůstanou, smažou se jen výsledky. Nejde to vrátit.',()=>{K.forEach(x=>resetData(x.id));resetData('nep');panel('Výsledky jsou vynulované všem.')});
-    // odebrání dítěte smaže úplně všechno, co mu patří (všechny klíče kp-<id>-...)
-    else if(a==='del')confirmG(`Odebrat ${k.name} i se všemi výsledky? Nejde to vrátit.`,()=>{dropKeys('kp-'+k.id+'-');DEV.kids=K.filter(x=>x!==k);saveDev();panel(`Odebráno: ${k.name}`)});
+    // odebrání dítěte smaže úplně všechno, co mu patří (všechny klíče kn-<id>-...)
+    else if(a==='del')confirmG(`Odebrat ${k.name} i se všemi výsledky? Nejde to vrátit.`,()=>{dropKeys('kn-'+k.id+'-');DEV.kids=K.filter(x=>x!==k);saveDev();panel(`Odebráno: ${k.name}`)});
     else if(a==='code')scrSetParent();
     else if(a==='done')gateHome()}}
 function confirmG(t,yes){G={mode:'confirm'};gOn(`<h2>Opravdu?</h2><p>${esc(t)}</p><button class="gbtn" id="gback">Ne</button><button class="gbtn red" id="gyes">Ano</button>`);$('gback').onclick=()=>panel();$('gyes').onclick=yes}
@@ -990,9 +991,9 @@ function scrKid(k,mode,title){G={mode:'kid'};
     else{if(nm)k.name=name;if(pn){k.pin=pin;k.plen=$('gp1').value.length;k.fail=0}}
     saveDev();panel(mode==='add'?`Přidáno: ${name}`:'Uloženo.')}}
 // první dítě převezme jen nastavení a vzhled; výsledky nepřihlášeného se přestanou ukazovat (vrátí se, jen když rodič odebere všechny děti)
-function adopt(id){['kp-lay','kp-d1','kp-d2','kp-dm','kp-theme'].forEach(n=>{try{const v=localStorage.getItem(n);if(v!=null)localStorage.setItem('kp-'+id+'-'+n.slice(3),v)}catch(e){}})}
+function adopt(id){['kn-lay','kn-d1','kn-d2','kn-dm','kn-theme'].forEach(n=>{try{const v=localStorage.getItem(n);if(v!=null)localStorage.setItem('kn-'+id+'-'+n.slice(3),v)}catch(e){}})}
 // vynulování: výsledky, hvězdičky a Trénink; nastavení příkladů a vzhled zůstávají
-function resetData(id){const pre=id?'kp-'+id+'-':'kp-';['log','sets','vzd','train','stars','stars10','stars5','start'].forEach(n=>{delete MEM[pre+n];try{localStorage.removeItem(pre+n)}catch(e){}});if(id==='nep'?!CUR:(id||null)===CUR){TRN=null;trDirty=false;PEND={}}}
+function resetData(id){const pre=id?'kn-'+id+'-':'kn-';['log','sets','vzd','train','stars','stars10','stars5','start'].forEach(n=>{delete MEM[pre+n];try{localStorage.removeItem(pre+n)}catch(e){}});if(id==='nep'?!CUR:(id||null)===CUR){TRN=null;trDirty=false;PEND={}}}
 // návrat z rodičovského režimu: přihlášené dítě hraje dál, jinak hra jako „Nepřihlášený“
 function gateHome(){PM=false;G={};$('modal').classList.remove('on');
   if(CUR&&kidById(CUR)){gOff();start()}

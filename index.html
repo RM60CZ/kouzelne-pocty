@@ -193,7 +193,9 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 /* přihlášení: Kdo hraje?, PIN, rodičovský režim */
 .gate{position:fixed;inset:0;z-index:8;background:var(--bg);display:none;place-items:center;padding:16px;overflow:auto}.gate.on{display:grid}
 .gbox{width:100%;max-width:560px;background:var(--card);border:3px solid var(--line);border-radius:24px;padding:24px;text-align:center}
-.gbox h2{font-size:32px;line-height:1.1;margin:0 0 6px}.gbox p{margin:6px 0}.gbox .tz{font-size:14px;color:var(--muted)}
+.gbox h2{font-size:32px;line-height:1.1;margin:0 0 6px}
+/* nadpis na jeden řádek i na mobilu (úvodní změna rodičovského kódu) */
+.gbox h2.h1r{white-space:nowrap;font-size:min(32px,4.9vw)}.gbox p{margin:6px 0}.gbox .tz{font-size:14px;color:var(--muted)}
 .gkids{display:grid;grid-template-columns:1fr;gap:10px;margin:16px 0}
 .gkid{font:800 22px "Baloo 2",sans-serif;min-height:72px;border-radius:18px;border:3px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.gkid:hover{border-color:var(--blue)}
 .gbtn{font:800 16px Nunito,sans-serif;min-height:44px;padding:6px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;margin:4px}
@@ -856,7 +858,8 @@ function scrWho(){PM=false;G={mode:'who'};
   $('gback').onclick=gOff;
   $('gbox').onclick=e=>{const b=e.target.closest('.gkid');if(b)scrPin(kidById(b.dataset.id))};
   dbl($('gmon'),parentAsk)}
-function scrPin(k){if(!k)return scrWho();G={mode:'pin',k,pin:''};
+// uživatel bez PINu (nově zakládaní) se přihlásí jen klepnutím na jméno
+function scrPin(k){if(!k)return scrWho();if(!k.pin){login(k.id);return}G={mode:'pin',k,pin:''};
   if(k.fail>=MAXF){gOn(`<h2>${esc(k.name)} 🔒</h2><p>PIN je zablokovaný po ${MAXF} špatných pokusech. Odblokuje ho rodič.</p><button class="gbtn go" id="gback">Zpět</button>`);$('gback').onclick=scrWho;return}
   gOn(`<h2>${esc(k.name)}</h2><p>Zadej svůj PIN</p><div class="pinv" id="pinv"></div><p class="gmsg" id="gmsg"></p><div class="gpad">${['1','2','3','4','5','6','7','8','9','clr','0','del'].map(x=>`<button class="key${x.length>1?' del':''}" data-k="${x}" aria-label="${x==='del'?'Smazat číslici':x==='clr'?'Smazat vše':x}">${x==='del'?'⌫':x==='clr'?'C':x}</button>`).join('')}</div><button class="gbtn go" id="gok">Přihlásit</button><button class="gbtn" id="gback">Zpět</button>`);
   pinShow();
@@ -891,31 +894,71 @@ function gateKey(e){
   else if(n!=null&&n!==e.key&&NUMF.includes(e.target.id)){e.preventDefault();const t=e.target,a=t.selectionStart,b=t.selectionEnd;if(t.maxLength<0||t.value.length-(b-a)<t.maxLength){t.setRangeText(n,a,b,'end');t.dispatchEvent(new Event('input'))}}
   else if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();const b=$('gbox').querySelector('.gbtn.go');b&&b.click()}}
 // rodičovský přístup: bez nastaveného rodičovského kódu se rovnou nastavuje, jinak přijme rodičovský i centrální kód
-function parentAsk(){if(busy||(S&&S.started)||$('modal').classList.contains('on'))return;
-  if(!DEV.parent){scrSetParent();return}
+// force: bez Zpět (hned po vytvoření kódu a dokud není žádný uživatel); Otevřít jen u kódu neznámé délky
+function parentAsk(force){if(!force&&(busy||(S&&S.started)||$('modal').classList.contains('on')))return;
+  if(!DEV.parent){scrFirst();return}
+  force=force===true||!DEV.kids.length;
   G={mode:'code'};
-  gOn(`<h2>Rodičovský přístup</h2><p>Zadej kód</p><input class="gin" id="gcode" type="password" inputmode="numeric" autocomplete="off"${DEV.plen?` maxlength="${DEV.plen}"`:''}><p class="gmsg" id="gmsg"></p><button class="gbtn go" id="gok">Otevřít</button><button class="gbtn" id="gback">Zpět</button>`);
+  gOn(`<h2>Zadejte aktuální kód</h2><input class="gin" id="gcode" type="password" inputmode="numeric" autocomplete="off"${DEV.plen?` maxlength="${DEV.plen}"`:''}><p class="gmsg" id="gmsg"></p>${DEV.plen?'':'<button class="gbtn go" id="gok">Otevřít</button>'}${force?'':'<button class="gbtn" id="gback">Zpět</button>'}`);
   if(DEV.pfail>=MAXF)gMsg('Rodičovský kód je zamčený. Otevře ho jen centrální kód.');
-  $('gback').onclick=gateHome;
+  if(!force)$('gback').onclick=gateHome;
   // správný kód otevře rodičovský režim hned při psaní; špatný se počítá jako pokus při plné délce nebo po Otevřít
   $('gcode').oninput=()=>{const c=$('gcode').value;if(c.length>=6)codeTry(c,!!DEV.plen&&c.length>=DEV.plen)};
-  $('gok').onclick=()=>{const c=$('gcode').value;if(c)codeTry(c,true)}}
+  if($('gok'))$('gok').onclick=()=>{const c=$('gcode').value;if(c)codeTry(c,true)}}
 async function codeTry(c,final){if(G.mode!=='code')return;
   // do pole jde napsat jen tolik znaků, kolik má rodičovský kód (délka se u staršího kódu naučí při prvním správném zadání)
-  const okP=DEV.pfail<MAXF&&await okHash(c,DEV.parent),ok=okP||await okFixed(c)||await okCentral(c);
+  // pevný kód platí jen do první změny rodičovského kódu (pak už jen vlastní kód rodiče a centrální kód)
+  const okP=DEV.pfail<MAXF&&await okHash(c,DEV.parent),ok=okP||(!DEV.parent&&await okFixed(c))||await okCentral(c);
   if(G.mode!=='code'||!$('gcode')||$('gcode').value!==c)return;
-  if(ok){G.mode='';DEV.pfail=0;if(okP)DEV.plen=c.length;saveDev();panel();return}
+  if(ok){G.mode='';DEV.pfail=0;if(okP)DEV.plen=c.length;saveDev();
+    // dokud není žádný uživatel, rodič ho musí hned založit (nepřihlášený hráč nebude)
+    if(!DEV.kids.length)scrStart();else panel();return}
   if(!final)return;
   $('gcode').value='';if(DEV.pfail<MAXF){DEV.pfail++;saveDev()}
   gMsg(DEV.pfail>=MAXF?'Rodičovský kód je zamčený. Otevře ho jen centrální kód.':'Špatný kód. '+pokusy(MAXF-DEV.pfail))}
-function scrSetParent(){G={mode:'set'};const back=PM?()=>panel():gateHome;
-  gOn(`<h2>Rodičovský kód</h2><p>Zvol rodičovský kód ze 6 číslic a zadej ho dvakrát.</p><input class="gin" id="gc1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Nový kód"><input class="gin" id="gc2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Znovu pro kontrolu"><p class="gmsg" id="gmsg"></p><button class="gbtn go" id="gok">Uložit</button><button class="gbtn" id="gback">Zpět</button>`);
-  $('gback').onclick=back;
+// první spuštění (na zařízení ještě není rodičovský kód): hra se otevře až po změně kódu
+// nejdřív dosavadní kód (pevný kód ze zdroje, nebo centrální), pak nový rodičovský kód dvakrát; oba jen jako otisk
+function scrFirst(){G={mode:'first'};
+  gOn(`<h2 class="h1r">Zadejte kód, který vám byl sdělen</h2><input class="gin" id="gcode" type="password" inputmode="numeric" autocomplete="off" placeholder="Sdělený kód"><p class="gmsg" id="gmsg"></p><button class="gbtn go" id="gok">Pokračovat</button>`);
+  // sdělený kód jde zkusit 3×; pak je 5 minut zamčeno (otevře jen centrální kód) a potom jsou zase 3 pokusy
+  const MAXFIRST=3,FLOCK=5*60000,left=()=>(DEV.flock||0)+FLOCK-Date.now(),
+    lock=()=>{if((DEV.ffail||0)<MAXFIRST)return false;if(left()>0)return true;DEV.ffail=0;DEV.flock=0;saveDev();return false},
+    lockMsg=()=>`Kód byl 3× zadán špatně. Hra je zamčená. Opakování za ${Math.max(1,Math.ceil(left()/60000))} min.`;
+  const tick=()=>{if(G.mode!=='first')return;if(lock()){gMsg(lockMsg());setTimeout(tick,5000)}else if((DEV.ffail||0)===0&&$('gmsg').textContent.startsWith('Kód byl'))gMsg('Můžete to zkusit znovu.',true)};
+  if(lock())tick();
+  const go=async final=>{const c=$('gcode').value;if(!c||G.mode!=='first')return;
+    const ok=(!lock()&&await okFixed(c))||await okCentral(c);
+    if(G.mode!=='first'||!$('gcode')||$('gcode').value!==c)return;
+    if(ok){DEV.ffail=0;saveDev();scrFirstNew();return}
+    if(!final)return;
+    $('gcode').value='';if(!lock()){DEV.ffail=(DEV.ffail||0)+1;if(DEV.ffail>=MAXFIRST)DEV.flock=Date.now();saveDev()}
+    if(lock())tick();else gMsg('Špatný kód. '+pokusy(MAXFIRST-DEV.ffail))};
+  $('gcode').oninput=()=>{if($('gcode').value.length>=6)go(false)};
+  $('gok').onclick=()=>go(true)}
+function scrFirstNew(){G={mode:'firstnew'};
+  gOn(`<h2 class="h1r">Vytvořte vlastní rodičovský kód</h2><p>Zvolte kód ze 6 číslic a zadejte ho dvakrát.</p><p class="tz" style="text-align:center">Kód si dobře zapamatujte nebo zapište.<br>Bez něj se do rodičovského režimu nedostanete.</p><input class="gin" id="gc1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Nový kód"><input class="gin" id="gc2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Znovu pro kontrolu"><p class="gmsg" id="gmsg"></p><button class="gbtn go" id="gok">Uložit</button>`);
   $('gok').onclick=async()=>{const a=$('gc1').value,b=$('gc2').value;if(!/^\d{6}$/.test(a))return gMsg('Kód musí mít 6 číslic.');if(a!==b)return gMsg('Kódy se neshodují.');
-    DEV.parent=await mkHash(a);DEV.plen=a.length;DEV.pfail=0;saveDev();panel('Rodičovský kód je uložený.')}}
+    if(await okFixed(a))return gMsg('Nový kód musí být jiný než dosavadní.');
+    DEV.parent=await mkHash(a);DEV.plen=a.length;DEV.pfail=0;saveDev();parentAsk(true)}}
+// dokud není žádný uživatel: rodič může jen změnit kód, nebo přidat uživatele (do hry se dál nedostane)
+function scrStart(){PM=true;G={mode:'start'};lastAct=Date.now();
+  gOn(`<h2>Rodičovský režim</h2><button class="gbtn go" id="gadd">Přidat uživatele</button><br><button class="gbtn" id="gcch">Změna aktuálního kódu</button>`);
+  $('gcch').onclick=scrSetParent;$('gadd').onclick=()=>scrKid(null,'add','Zadejte jméno uživatele')}
+// změna rodičovského kódu: platný kód + nový kód dvakrát (oba jen jako otisk); špatný platný kód se počítá jako pokus
+function scrSetParent(){G={mode:'set'};const back=!DEV.kids.length?scrStart:PM?()=>panel():gateHome;
+  gOn(`<h2>Změna rodičovského kódu</h2><input class="gin" id="gcode" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Platný kód"><p class="tz">Nový kód: 6 číslic, zadejte ho dvakrát.</p><input class="gin" id="gc1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Nový kód"><input class="gin" id="gc2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Nový kód znovu"><p class="tz" style="text-align:center">Kód si dobře zapamatujte nebo zapište.<br>Bez něj se do rodičovského režimu nedostanete.</p><p class="gmsg" id="gmsg"></p><button class="gbtn go" id="gok">Uložit</button><button class="gbtn" id="gback">Zpět</button>`);
+  $('gback').onclick=back;
+  $('gok').onclick=async()=>{if(G.busy)return;const o=$('gcode').value,a=$('gc1').value,b=$('gc2').value;
+    if(!o)return gMsg('Zadejte platný kód.');
+    if(!/^\d{6}$/.test(a))return gMsg('Nový kód musí mít 6 číslic.');if(a!==b)return gMsg('Nové kódy se neshodují.');
+    G.busy=true;const okO=(DEV.pfail<MAXF&&await okHash(o,DEV.parent))||await okCentral(o);G.busy=false;
+    if(!okO){$('gcode').value='';if(DEV.pfail<MAXF){DEV.pfail++;saveDev()}
+      return gMsg(DEV.pfail>=MAXF?'Rodičovský kód je zamčený. Otevře ho jen centrální kód.':'Platný kód nesouhlasí. '+pokusy(MAXF-DEV.pfail))}
+    if(a===o)return gMsg('Nový kód musí být jiný než platný.');
+    DEV.parent=await mkHash(a);DEV.plen=a.length;DEV.pfail=0;saveDev();if(!DEV.kids.length)scrStart();else panel('Rodičovský kód je změněný.')}}
 function panel(note){PM=true;G={mode:'panel'};lastAct=Date.now();const K=DEV.kids;
   gOn(`<h2>Rodičovský režim</h2><p class="gmsg ok" id="gmsg">${note?esc(note):''}</p>
-<div class="glist">${K.length?K.map(k=>`<div><b>${esc(k.name)}</b>${k.fail>=MAXF?' 🔒 zablokováno':''}<br>${k.fail>=MAXF?`<button class="gbtn go" data-a="unl" data-id="${k.id}">Odblokovat</button>`:''}<button class="gbtn" data-a="pin" data-id="${k.id}">Nový PIN</button><button class="gbtn" data-a="ren" data-id="${k.id}">Přejmenovat</button><button class="gbtn red" data-a="res" data-id="${k.id}">Vynulovat výsledky</button><button class="gbtn red" data-a="del" data-id="${k.id}">Odebrat</button></div>`).join('')+`<div><b>Nepřihlášený</b><br><button class="gbtn red" data-a="resn">Vynulovat výsledky</button></div>`:'<p class="tz">Zatím tu není žádné dítě, hra proto běží bez přihlašování. Když přidáš první dítě, nepřihlášené výsledky zmizí, dítě začne od nuly a od té doby se každé dítě přihlašuje svým PINem.</p>'}</div>
+<div class="glist">${K.length?K.map(k=>`<div><b>${esc(k.name)}</b>${k.fail>=MAXF?' 🔒 zablokováno':''}<br>${k.fail>=MAXF?`<button class="gbtn go" data-a="unl" data-id="${k.id}">Odblokovat</button>`:''}${k.pin?`<button class="gbtn" data-a="pin" data-id="${k.id}">Nový PIN</button>`:''}<button class="gbtn" data-a="ren" data-id="${k.id}">Přejmenovat</button><button class="gbtn red" data-a="res" data-id="${k.id}">Vynulovat výsledky</button><button class="gbtn red" data-a="del" data-id="${k.id}">Odebrat</button></div>`).join('')+`<div><b>Nepřihlášený</b><br><button class="gbtn red" data-a="resn">Vynulovat výsledky</button></div>`:'<p class="tz">Zatím tu není žádné dítě, hra proto běží bez přihlašování. Když přidáš první dítě, nepřihlášené výsledky zmizí, dítě začne od nuly a od té doby se každé dítě přihlašuje svým PINem.</p>'}</div>
 <button class="gbtn" data-a="add">Přidat dítě</button>${K.length?'<button class="gbtn red" data-a="resall">Vynulovat výsledky všem</button>':''}${K.length?'':'<button class="gbtn red" data-a="res">Vynulovat výsledky</button>'}<button class="gbtn" data-a="code">Změnit rodičovský kód</button><br><button class="gbtn go" data-a="done">Hotovo</button>`);
   $('gbox').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=kidById(b.dataset.id),a=b.dataset.a;
     if(a==='pin')scrKid(k,'pin');
@@ -931,16 +974,19 @@ function panel(note){PM=true;G={mode:'panel'};lastAct=Date.now();const K=DEV.kid
     else if(a==='code')scrSetParent();
     else if(a==='done')gateHome()}}
 function confirmG(t,yes){G={mode:'confirm'};gOn(`<h2>Opravdu?</h2><p>${esc(t)}</p><button class="gbtn" id="gback">Ne</button><button class="gbtn red" id="gyes">Ano</button>`);$('gback').onclick=()=>panel();$('gyes').onclick=yes}
-function scrKid(k,mode){G={mode:'kid'};const nm=mode!=='pin',pn=mode!=='ren';
-  gOn(`<h2>${mode==='add'?'Nové dítě':esc(k.name)}</h2>${nm?`<input class="gin" id="gname" maxlength="20" autocomplete="off" placeholder="Jméno" value="${k?esc(k.name):''}">`:''}${pn?`<p class="tz">PIN: 4 číslice</p><input class="gin" id="gp1" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="PIN"><input class="gin" id="gp2" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="PIN znovu">`:''}<p class="gmsg" id="gmsg"></p><button class="gbtn go" id="gok">Uložit</button><button class="gbtn" id="gback">Zpět</button>`);
-  $('gback').onclick=()=>panel();
+// title: vlastní nadpis (po první změně rodičovského kódu „Koho chcete přidat?“; hráč může být dítě i dospělý)
+function scrKid(k,mode,title){G={mode:'kid'};
+  // po vytvoření rodičovského kódu musí vzniknout aspoň jeden uživatel (nepřihlášený hráč nebude), proto bez Zpět
+  const must=!DEV.kids.length;const nm=mode!=='pin',pn=mode==='pin';// nový uživatel jen se jménem, bez PINu
+  gOn(`<h2>${title?esc(title):mode==='add'?'Nové dítě':esc(k.name)}</h2>${nm?`<input class="gin" id="gname" maxlength="20" autocomplete="off" placeholder="Jméno" value="${k?esc(k.name):''}">`:''}${pn?`<p class="tz">PIN: 4 číslice</p><input class="gin" id="gp1" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="PIN"><input class="gin" id="gp2" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="PIN znovu">`:''}<p class="gmsg" id="gmsg"></p><button class="gbtn go" id="gok">Uložit</button><button class="gbtn" id="gback">Zpět</button>`);
+  $('gback').onclick=must?scrStart:()=>panel();
   $('gok').onclick=async()=>{if(G.busy)return;let name,pin;
     if(nm){name=$('gname').value.trim();if(!name)return gMsg('Napiš jméno.');if(DEV.kids.some(x=>x!==k&&x.name.toLowerCase()===name.toLowerCase()))return gMsg('Toto jméno už tu je.')}
     if(pn){const a=$('gp1').value,b=$('gp2').value;if(!/^\d{4}$/.test(a))return gMsg('PIN musí mít 4 číslice.');if(a!==b)return gMsg('PINy se neshodují.');G.busy=true;
       // každé dítě musí mít jiný PIN, jinak by se jedno přihlásilo za druhé
       for(const x of DEV.kids)if(x!==k&&await okHash(a,x.pin)){G.busy=false;return gMsg('Tento PIN už má jiné dítě, zvol jiný.')}
       pin=await mkHash(a);G.busy=false}
-    if(mode==='add'){const id='d'+Date.now().toString(36);if(!DEV.kids.length)adopt(id);DEV.kids.push({id,name,pin,plen:$('gp1').value.length,fail:0})}
+    if(mode==='add'){const id='d'+Date.now().toString(36);if(!DEV.kids.length)adopt(id);DEV.kids.push({id,name,pin:null,plen:0,fail:0})}
     else{if(nm)k.name=name;if(pn){k.pin=pin;k.plen=$('gp1').value.length;k.fail=0}}
     saveDev();panel(mode==='add'?`Přidáno: ${name}`:'Uloženo.')}}
 // první dítě převezme jen nastavení a vzhled; výsledky nepřihlášeného se přestanou ukazovat (vrátí se, jen když rodič odebere všechny děti)
@@ -962,7 +1008,7 @@ setInterval(()=>{const idle=Date.now()-lastAct;if(PM&&idle>PIDLE)gateHome();else
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>60000){if(CUR)logout();else if(PM)gateHome()}});
 // po otevření hry je vždy „Nepřihlášený“ s tím, co naposledy dělal nepřihlášený; dítě se přihlašuje tlačítkem Přihlásit
 function gateInit(){loadDev();loadCentral();$('outb').onclick=()=>logout();$('inb').onclick=loginAsk;dbl($('mon'),parentAsk);dbl($('hero'),zkAsk);
-  whoUpd();gOff();applyTheme();start()}
+  whoUpd();gOff();applyTheme();start();if(!DEV.parent)scrFirst();else if(!DEV.kids.length)parentAsk(true)}
 flowers();gateInit();
 }
 </script>

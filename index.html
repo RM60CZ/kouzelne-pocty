@@ -956,7 +956,8 @@ function scrFirstNew(){G={mode:'firstnew'};
     if(await pinTaken(a.slice(0,4)))return gMsg('První 4 číslice kódu jsou PIN uživatele, zvolte jiný kód.');
     DEV.parent=await mkHash(a);DEV.plen=a.length;DEV.pfail=0;PPRE=a.slice(0,4);saveDev();parentAsk(true)}}
 // rodičovský režim: jen Přidat uživatele (správa uživatelů) a Změna aktuálního kódu; ven se jde tlačítkem Hotovo ve správě uživatelů
-function scrStart(note){PM=true;G={mode:'start'};lastAct=Date.now();
+function scrStart(note){if(typeof note!=='string')note='';PM=true; // při volání z tlačítka (Zpět) sem přijde událost kliknutí, ne text
+G={mode:'start'};lastAct=Date.now();
   gOn(`<h2>Rodičovský režim</h2>${note?`<p class="gmsg ok" id="gmsg">${esc(note)}</p>`:''}<button class="gbtn go" id="gadd">Přidat uživatele</button><br><button class="gbtn" id="gcch">Změna aktuálního kódu</button><br><button class="gbtn" id="gend">Ukončit</button>`);
   $('gend').onclick=gateHome;$('gcch').onclick=scrSetParent;$('gadd').onclick=()=>scrUsers()}
 // změna rodičovského kódu: platný kód + nový kód dvakrát (oba jen jako otisk); špatný platný kód se počítá jako pokus

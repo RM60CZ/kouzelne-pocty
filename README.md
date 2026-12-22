@@ -7,25 +7,29 @@ Hra je jeden soubor `index.html`, stačí ho otevřít v prohlížeči.
 
 ## Počet příkladů
 
-- V sadě je 5, 10 nebo 15 příkladů. Každý počet má vlastní výsledky, hvězdičky i pořadí.
-- Hvězdičky: 15 příkladů zlatá, 10 stříbrná, 5 jen obrys. V Tréninku jsou rekordy seřazené v tomto pořadí.
-- Šašek se vzdá (a sada se nezapíše) po 3 NEVÍM z 5, 6 z 10 a 8 z 15 příkladů.
+- V sadě je 3, 5, 10 nebo 15 příkladů. Každý počet má vlastní výsledky, hvězdičky i pořadí.
+- Hvězdičky: 15 příkladů zlatá, 10 stříbrná, 5 a 3 jen obrys. V Tréninku jsou rekordy seřazené v tomto pořadí.
+- Šašek má tolik životů, kolik je příkladů; každé NEVÍM mu jeden ubere. Celou sadu jde vzdát tlačítkem VZDÁVÁM HRU.
 - Z nedohrané sady (vzdané nebo ukončené) se ukládají jen chyby pro Trénink, ne rekord, hvězdičky ani čas. Nepočítá se sada ukončená při prvním příkladu, pokud v něm ještě nebyl napsaný chybný výsledek.
 
 ## Více dětí a rodičovský přístup
 
-- Dokud rodič nezaloží žádné dítě, hra běží bez přihlašování (nahoře je „Nepřihlášený“) a výsledky i trénink
-  ukládá a ukazuje. Po založení prvního dítěte nepřihlášené výsledky zmizí a dítě začíná od nuly.
-- Rodičovský přístup: dvojklik na bručouna vpravo. Poprvé se nastaví rodičovský kód.
-- PIN dítěte má vždy 4 číslice, rodičovský kód 6 číslic; víc se do pole napsat nedá. Rodičovský režim slouží
-  jen ke správě, kdo chce hrát (i rodič), přihlásí se jako dítě.
-- V rodičovském režimu se zakládají děti s PINem; pak se každé dítě přihlašuje svým PINem
-  a výsledky má zvlášť. Mazat výsledky může jen rodič.
-- Po otevření hry je nahoře vždy „Nepřihlášený“ a hraje se dál tam, kde naposledy skončil nepřihlášený.
-  Jsou-li založené děti, je pod nápisem tlačítko Přihlásit: jména pod sebou, PIN, a dítě má své výsledky
-  i nastavení (počet příkladů, číslice, zápis, bručoun). Rozehraný příklad se nepamatuje.
-- Pevný rodičovský kód autora je přímo v `index.html` (jen jako otisk) a otevře rodičovský režim vždy a na každém zařízení,
-  i když je rodičovský kód zamčený.
+- Bez přihlášení se nehraje. Při úplně prvním otevření na zařízení se zadá sdělený kód (nejvýš 6 číslic)
+  a pak se dvakrát zadá vlastní rodičovský kód ze 6 číslic. Potom rodič založí aspoň jednoho uživatele.
+- Po otevření hry je vždy obrazovka „Zadejte PIN“: 4 číslice přihlásí dítě (hra ho pozná podle PINu),
+  6 číslic rodičovský kód otevře rodičovský režim. Po 5 špatných pokusech je minutová pauza. Tlačítko Ukončit hru opustí.
+- Rodičovský režim: Přidat uživatele, Změna aktuálního kódu a Ukončit. Sám se při nečinnosti nezavírá.
+  Otevře se i dvojklikem na bručouna vpravo a zadáním kódu.
+- Přidat uživatele („Zadejte, změňte data uživatele“): jméno a PIN ze 4 číslic zadává rodič. Dvě osoby nesmí mít
+  stejné jméno ani PIN a PIN se nesmí shodovat s prvními 4 číslicemi rodičovského kódu. Dole je seznam uživatelů;
+  PIN právě přidaných je vidět číselně do stisku Hotovo, pak jen hvězdičky.
+- Dvojklik na uživatele v seznamu otevře úpravu: změna jména, vynulování výsledků, odebrání. PIN je vidět číselně,
+  ale změnit nejde (je na něm vše vázáno). Kvůli tomu se PIN ukládá v prohlížeči i čitelně, ne jen jako otisk.
+- Každé dítě má své výsledky i nastavení (počet příkladů, číslice, zápis, bručoun). Rozehraný příklad se nepamatuje.
+  Po 5 minutách nečinnosti se dítě odhlásí.
+- Přihlášené dítě má tlačítko Souboj: přepne do hry Souboj, jméno se předá samo a dítě může založit novou hru,
+  nebo se připojit kódem. Kdo otevře Souboj přímo, může se jen připojit.
+- Pevný rodičovský kód autora je přímo v `index.html` (jen jako otisk) a platí jako sdělený kód při prvním spuštění.
 - Centrální kódy jsou dva, oba otevřou rodičovský režim na každém zařízení a na velikosti písmen nezáleží.
   Jeden z nich je zároveň mazací (viz níže). V repozitáři jsou jen jejich otisky v souboru `centralni-kod.json`; nový soubor vytvoří stránka `centralni-kod.html` (mazací kód zachová).
 

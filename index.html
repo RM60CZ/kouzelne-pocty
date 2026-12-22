@@ -893,6 +893,7 @@ async function pinAuto(final){const p=G.pin;if(p.length<4)return;G.busy=true;
   G.busy=false;if(G.mode!=='pin'||G.pin!==p)return;
   if(k){G.mode='';k.fail=0;DEV.lfail=0;saveDev();login(k.id);return}
   if(par){G.mode='';DEV.lfail=0;DEV.pfail=0;PPRE=p.slice(0,4);saveDev();scrStart();return}
+  // 4 číslice bez shody: nic se neděje (může jít o začátek rodičovského kódu); špatný pokus se počítá až po Přihlásit / Enter nebo při 6 číslicích
   if(!final&&p.length<6)return;
   DEV.lfail=(DEV.lfail||0)+1;if(DEV.lfail>=MAXF)DEV.llock=Date.now();saveDev();G.pin='';pinShow();
   if(locked())lockTick();else gMsg('Špatný PIN. '+pokusy(MAXF-DEV.lfail))}
@@ -983,7 +984,7 @@ function confirmG(t,yes,back){G={mode:'confirm'};gOn(`<h2>Opravdu?</h2><p>${esc(
 // v seznamu je PIN vidět číselně jen u uživatelů přidaných teď, do stisku Hotovo; jinak hvězdičky; dvojklik na uživatele otevře úpravu
 // jméno ani PIN nesmí mít dva různí uživatelé; PIN se kvůli zobrazení ukládá i čitelně (pt), přihlašuje se dál přes otisk (pin)
 function scrUsers(added=[],note){const me={mode:'users'};G=me;PM=true;lastAct=Date.now();
-  gOn(`<h2>Zadejte, změňte data uživatele</h2><input class="gin" id="gname" maxlength="20" autocomplete="off" placeholder="Jméno"><input class="gin" id="gpn" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="PIN (4 číslice)"><p class="gmsg${note?' ok':''}" id="gmsg">${note?esc(note):''}</p><button class="gbtn go" id="gok">Přidat dalšího</button><button class="gbtn" id="gdone">Hotovo</button>${DEV.kids.length?`<p class="tz">Uživatelé (dvojklikem otevřete úpravu):</p><div class="glist">${DEV.kids.map(k=>`<div class="guser" data-id="${k.id}" style="cursor:pointer;user-select:none"><b>${esc(k.name)}</b> · PIN <b>${added.includes(k.id)&&k.pt?k.pt:'****'}</b>${k.fail>=MAXF?' 🔒':''}</div>`).join('')}</div>`:''}`);
+  gOn(`<h2>Zadejte, změňte data uživatele</h2><input class="gin" id="gname" maxlength="20" autocomplete="off" placeholder="Jméno"><input class="gin" id="gpn" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="PIN (4 číslice)"><p class="gmsg${note?' ok':''}" id="gmsg">${note?esc(note):''}</p><button class="gbtn go" id="gok">Přidat dalšího</button><button class="gbtn" id="gdone">Hotovo</button>${DEV.kids.length?`<p class="tz">Uživatelé (dvojklikem otevřete úpravu):</p><div class="glist">${DEV.kids.map(k=>`<div class="guser" data-id="${k.id}" style="cursor:pointer;user-select:none"><b>${esc(k.name)}</b> · PIN <b>${!k.pin?'chybí, doplňte dvojklikem':added.includes(k.id)&&k.pt?k.pt:'****'}</b>${k.fail>=MAXF?' 🔒':''}</div>`).join('')}</div>`:''}`);
   $('gbox').querySelectorAll('.guser').forEach(el=>dbl(el,()=>{if(!me.busy)scrEdit(kidById(el.dataset.id),added)}));
   const add=async()=>{const name=$('gname').value.trim(),p=$('gpn').value;
     if(!name){gMsg('Napiš jméno.');return false}
@@ -1002,11 +1003,17 @@ function scrUsers(added=[],note){const me={mode:'users'};G=me;PM=true;lastAct=Da
     gateHome()}}
 // úprava uživatele (dvojklik v seznamu): jméno jde změnit, výsledky vynulovat; PIN je vidět číselně, ale změnit nejde (je na něm vše vázáno)
 function scrEdit(k,added=[]){if(!k)return scrUsers(added);G={mode:'edit'};lastAct=Date.now();
-  gOn(`<h2>Úprava uživatele</h2><input class="gin" id="gname" maxlength="20" autocomplete="off" placeholder="Jméno" value="${esc(k.name)}"><p>PIN: <b>${k.pt?k.pt:'zadaný dřív, číselně není uložený'}</b></p>${k.fail>=MAXF?'<p class="tz">🔒 PIN je zablokovaný po špatných pokusech.</p>':''}<p class="gmsg" id="gmsg"></p><button class="gbtn go" id="gok">Uložit jméno</button>${k.fail>=MAXF?'<button class="gbtn" id="gunl">Odblokovat</button>':''}<br><button class="gbtn red" id="gres">Vynulovat výsledky</button><button class="gbtn red" id="gdel">Odebrat</button><br><button class="gbtn" id="gback">Zpět</button>`);
+  gOn(`<h2>Úprava uživatele</h2><input class="gin" id="gname" maxlength="20" autocomplete="off" placeholder="Jméno" value="${esc(k.name)}">${k.pin?`<p>PIN: <b>${k.pt?k.pt:'zadaný dřív, číselně není uložený'}</b></p>`:'<p class="tz">Uživatel zatím nemá PIN. Bez něj se nepřihlásí, doplňte ho (jen jednou, pak už nejde změnit):</p><input class="gin" id="gpn" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="PIN (4 číslice)"><button class="gbtn" id="gsetpin">Uložit PIN</button>'}${k.fail>=MAXF?'<p class="tz">🔒 PIN je zablokovaný po špatných pokusech.</p>':''}<p class="gmsg" id="gmsg"></p><button class="gbtn go" id="gok">Uložit jméno</button>${k.fail>=MAXF?'<button class="gbtn" id="gunl">Odblokovat</button>':''}<br><button class="gbtn red" id="gres">Vynulovat výsledky</button><button class="gbtn red" id="gdel">Odebrat</button><br><button class="gbtn" id="gback">Zpět</button>`);
   const back=note=>scrUsers(added,note),again=()=>scrEdit(k,added);
   $('gback').onclick=()=>back();
   $('gok').onclick=()=>{const name=$('gname').value.trim();if(!name)return gMsg('Napiš jméno.');if(DEV.kids.some(x=>x!==k&&x.name.toLowerCase()===name.toLowerCase()))return gMsg('Toto jméno už tu je.');k.name=name;saveDev();whoUpd();back('Uloženo: '+name)};
   if($('gunl'))$('gunl').onclick=()=>{k.fail=0;saveDev();again()};
+  // starší uživatel bez PINu: PIN se doplní jednou, se stejnými kontrolami jako při přidání
+  if($('gsetpin'))$('gsetpin').onclick=async()=>{if(G.busy)return;const p=$('gpn').value;
+    if(!/^\d{4}$/.test(p))return gMsg('PIN musí mít 4 číslice.');
+    if(PPRE&&p===PPRE)return gMsg('PIN nesmí být stejný jako začátek rodičovského kódu.');
+    G.busy=true;if(await pinTaken(p)){G.busy=false;return gMsg('Tento PIN už má jiný uživatel, zvolte jiný.')}
+    k.pin=await mkHash(p);k.pt=p;k.plen=4;k.fail=0;saveDev();G.busy=false;if(!added.includes(k.id))added.push(k.id);back('PIN uložen: '+k.name)};
   $('gres').onclick=()=>confirmG(`Vynulovat výsledky: ${k.name}? Smažou se nejlepší výsledky, hvězdičky i Trénink a nejde to vrátit.`,()=>{resetData(k.id);back('Výsledky jsou vynulované: '+k.name)},again);
   // odebrání smaže úplně všechno, co uživateli patří (všechny klíče kn-<id>-...)
   $('gdel').onclick=()=>confirmG(`Odebrat ${k.name} i se všemi výsledky? Nejde to vrátit.`,()=>{dropKeys('kn-'+k.id+'-');DEV.kids=DEV.kids.filter(x=>x!==k);if(CUR===k.id)CUR=null;saveDev();whoUpd();back('Odebráno: '+k.name)},again)}

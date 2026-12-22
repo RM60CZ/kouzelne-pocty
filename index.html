@@ -163,7 +163,9 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 /* kurzor ve výsledku: klepnutím mezi číslice se dá opravit jen část */
 .ans{cursor:text}.car{display:inline-block;width:0;height:.95em;border-left:3px solid currentColor;margin:0 -1.5px;vertical-align:-.1em;animation:carblink 1s steps(1) infinite}@keyframes carblink{50%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.car{animation:none}}
-.key.nevim{grid-column:1/-1;font-size:clamp(18px,3.4vh,24px);background:var(--coral);color:#fff;border-color:transparent}
+.key.nevim{grid-column:2/4;font-size:clamp(15px,2.8vh,22px);background:var(--coral);color:#fff;border-color:transparent}
+/* VZDÁVÁM HRU vlevo pod C, NEVÍM široké pod 0 a ⌫; stejně velké, text na dva řádky, aby se vešel */
+.key.vzdat{grid-column:1;font-size:clamp(11px,1.9vh,15px);line-height:1.05;background:#c62f3a;color:#fff;border-color:transparent;padding:0 2px}
 .snow{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .snow i{position:absolute;top:-10px;aspect-ratio:1;border-radius:50%;background:#fff;opacity:.85;animation:fall linear infinite}
 @keyframes fall{to{transform:translate(var(--x),380px)}}
@@ -232,6 +234,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
     <h1>Kouzelné počty</h1>
     <div class="whob trbx"><button class="endb listb trb" id="trb">Trénink za předchozích 10 dní</button><button class="endb listb trb" id="trd">Trénink dnes</button></div>
     <button class="endb listb helpb" id="helpb">Jak hrát?</button>
+    <button class="endb listb" id="soubojb" hidden title="Přepne na Souboj a hned vytvoří kód hry">Souboj</button>
     <div class="seg themes" id="theme" role="group" aria-label="Vzhled"><button data-t="light" aria-label="Světlý režim" title="Světlý režim">☀️</button><button data-t="dark" aria-label="Tmavý režim" title="Tmavý režim">🌙</button></div>
     <button class="endb" id="endb">NOVÁ HRA</button>
     <div class="whob"><span class="who" id="who"></span><button class="endb outb" id="outb">Odhlásit</button><button class="endb outb inb" id="inb">Přihlásit</button></div>
@@ -268,7 +271,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
       <div class="meta"><span id="streak"></span></div>
       <div class="sets">
       <div class="setg">
-        <span class="pair"><label for="pc">Počet příkladů</label><select class="sel" id="pc"><option value="5">5</option><option value="10">10</option><option value="15">15</option></select></span>
+        <span class="pair"><label for="pc">Počet příkladů</label><select class="sel" id="pc"><option value="3">3</option><option value="5">5</option><option value="10">10</option><option value="15">15</option></select></span>
         <span class="pair"><label for="lay">Příklad</label><select class="sel" id="lay"><option value="v">Čísla pod sebou</option><option value="h">Čísla vedle sebe</option></select></span>
         <div class="dgs">
           <span class="pair"><label for="d1">Číslic prvního čísla</label><select class="sel" id="d1"></select></span>
@@ -300,11 +303,11 @@ const MONS=[
   {n:'Půlík',c:'#8a63d2',f:'half',o:['/'],s:':',t:'dělení'},
   {n:'Šutrák',c:'#9c7a5b',f:'rock',o:['+','-','*'],s:'?',t:'překvapení: sčítání, odčítání i násobení'}
 ];
-// životy šaška podle počtu příkladů: každé NEVÍM bere jeden, bez životů se vzdá a sada se nezapíše
-const LIVES={5:3,10:6,15:8};
-// počet příkladů v sadě: každý má vlastní výsledky, hvězdičky i pořadí (15 zlatá, 10 stříbrná, 5 jen obrys)
-const PCS=[15,10,5],PCN={15:'zlatá',10:'stříbrná',5:'obrys'};
-const pcOf=e=>e.pc===5||e.pc===10?e.pc:15; // starší záznamy bez počtu jsou z doby, kdy bylo příkladů vždy 15
+// životy šaška = počet příkladů: každé NEVÍM bere jeden, odpočítává se až do 0; bez životů (NEVÍM u všech příkladů) se vzdá a sada se nezapíše
+const LIVES={3:3,5:5,10:10,15:15};
+// počet příkladů v sadě: každý má vlastní výsledky, hvězdičky i pořadí (15 zlatá, 10 stříbrná, 5 a 3 jen obrys)
+const PCS=[15,10,5,3],PCN={15:'zlatá',10:'stříbrná',5:'obrys',3:'obrys'};
+const pcOf=e=>e.pc===3||e.pc===5||e.pc===10?e.pc:15; // starší záznamy bez počtu jsou z doby, kdy bylo příkladů vždy 15
 const hz=n=>`<svg class="hz z${n}" viewBox="0 0 24 24" role="img" aria-label="hvězdička (${PCN[n]})"><path d="M12 2.2l3 6.3 6.9.9-5 4.8 1.2 6.9L12 17.8l-6.1 3.3 1.2-6.9-5-4.8 6.9-.9z"/></svg>`;
 const $=id=>document.getElementById(id);
 let S;
@@ -550,8 +553,14 @@ function close(){$('modal').classList.remove('on');newQ();ask();render();save()}
 function zkBall(){const me=S,spot=spotHero();throwBall(true,28,0,spot).then(()=>{if(S!==me)return;S.heroSad=true;S.monSad=false;S.iceHero=[...(Array.isArray(S.iceHero)?S.iceHero:[]),spot];shake('hero');say('hero');render()})}
 // pozice kurzoru ve výsledku; null = za poslední číslicí
 const curPos=()=>S.cur==null?S.ans.length:Math.max(0,Math.min(S.cur,S.ans.length));
+// VZDÁVÁM HRU: potvrzení, po ANO hra skončí a šašek se vzdá (jako v souboji)
+function giveUpAsk(){if(busy||!S.started||S.done||$('modal').classList.contains('on'))return;
+  modal('<h2>Vzdát celou hru?</h2><p>Hra pro tebe skončí a ve výsledcích bude, že ses vzdal.</p><button class="btn" id="vzN">Hrát dál</button><button class="btn red" id="vzY">Vzdávám hru</button>');
+  const me=S,ok=()=>{$('modal').classList.remove('on');return S===me&&S.started&&!busy};
+  $('vzN').onclick=()=>{ok()};$('vzY').onclick=()=>{if(ok())lose()}}
 function press(k){
   if(busy||!S.started||$('modal').classList.contains('on'))return;
+  if(k==='vzdat'){giveUpAsk();return}
   S.idle=0;if(S.idleMsg){S.idleMsg=false;msg('')}
   // zkratka: první stisk ukáže výsledek a bručoun hodí kouli (bez ztráty života a bez zápisu), druhý dá nový příklad; i takový příklad se počítá do počtu, po posledním sada skončí
   if(ZK&&k==='nevim'){if(S.shown){S.mhp=Math.max(0,S.mhp-1);if(!S.mhp){S.done=true;render();runAway();return}newQ()}else{S.ans=String(S.q.res);S.cur=null;S.red=false;S.shown=true;msg('');zkBall()}render();return}
@@ -569,7 +578,7 @@ function press(k){
   if(/^\d$/.test(k)&&dg()===L){if(nrm(S.ans)===nrm(S.q.res)){submit();return}busy=true;setTimeout(()=>{busy=false;submit()},280)}
 }
 
-$('pad').innerHTML=['1','2','3','4','5','6','7','8','9','clr','0','pair','nevim'].map(k=>k==='nevim'?'<button class="key nevim" data-k="nevim">NEVÍM</button>':k==='pair'?'<div class="kpair"><button class="key" data-k="," aria-label="Desetinná čárka">,</button><button class="key del" data-k="del" aria-label="Smazat číslici před kurzorem">⌫</button></div>':`<button class="key" data-k="${k}" aria-label="${k==='clr'?'Smazat celý výsledek a počítat znovu':k}">${k==='clr'?'C':k}</button>`).join('');
+$('pad').innerHTML=['1','2','3','4','5','6','7','8','9','clr','0','pair','vzdat','nevim'].map(k=>k==='nevim'?'<button class="key nevim" data-k="nevim">NEVÍM</button>':k==='vzdat'?'<button class="key vzdat" data-k="vzdat" aria-label="Vzdávám hru">VZDÁVÁM<br>HRU</button>':k==='pair'?'<div class="kpair"><button class="key" data-k="," aria-label="Desetinná čárka">,</button><button class="key del" data-k="del" aria-label="Smazat číslici před kurzorem">⌫</button></div>':`<button class="key" data-k="${k}" aria-label="${k==='clr'?'Smazat celý výsledek a počítat znovu':k}">${k==='clr'?'C':k}</button>`).join('');
 $('pad').onclick=e=>{const b=e.target.closest('.key');if(b)press(b.dataset.k)};
 $('task').onclick=e=>{if(busy||!S.started||S.done||S.shown||!e.target.closest('.ans'))return;const d=e.target.closest('[data-p]');let p=S.ans.length;if(d){const r=d.getBoundingClientRect();p=+d.dataset.p+(e.clientX>r.left+r.width/2?1:0)}S.cur=p;S.red=false;render()};
 $('yes').onclick=begin;
@@ -851,7 +860,9 @@ const pokusy=z=>z===1?'Zbývá 1 pokus.':`Zbývají ${z} pokusy.`;
 // dvojklik i dvojí ťuknutí na mobilu
 const dbl=(el,fn)=>{let t=0;el.addEventListener('pointerup',()=>{const n=Date.now();if(n-t<450){t=0;fn()}else t=n})};
 // nahoře: přihlášené dítě + Odhlásit, jinak „Nepřihlášený“ a (jen když jsou založené děti) pod tím Přihlásit
-const whoUpd=()=>{const k=CUR&&kidById(CUR);GUEST=!k&&profiles();$('who').textContent=k?k.name:'Nepřihlášený';$('outb').style.display=k?'':'none';$('inb').style.display=GUEST?'':'none'};
+const whoUpd=()=>{const k=CUR&&kidById(CUR);GUEST=!k&&profiles();$('who').textContent=k?k.name:'Nepřihlášený';$('outb').style.display=k?'':'none';$('inb').style.display=GUEST?'':'none';$('soubojb').hidden=!k};
+// Souboj: jen pro přihlášené dítě; jeho jméno se předá přes sdílené úložiště (ne v adrese) a Souboj hned vytvoří kód hry
+$('soubojb').onclick=()=>{const k=CUR&&kidById(CUR);if(!k)return;try{localStorage.setItem('kn-souboj-jmeno',k.name)}catch(e){}location.href='../kouzelne-pocty-souboj-novy/?novy=1'};
 
 // „Kdo hraje?“: jména pod sebou, Zpět vrátí do hry nepřihlášeného
 function scrWho(){PM=false;G={mode:'who'};
@@ -979,17 +990,22 @@ function confirmG(t,yes){G={mode:'confirm'};gOn(`<h2>Opravdu?</h2><p>${esc(t)}</
 function scrKid(k,mode,title){G={mode:'kid'};
   // po vytvoření rodičovského kódu musí vzniknout aspoň jeden uživatel (nepřihlášený hráč nebude), proto bez Zpět
   const must=!DEV.kids.length;const nm=mode!=='pin',pn=mode==='pin';// nový uživatel jen se jménem, bez PINu
-  gOn(`<h2>${title?esc(title):mode==='add'?'Nové dítě':esc(k.name)}</h2>${nm?`<input class="gin" id="gname" maxlength="20" autocomplete="off" placeholder="Jméno" value="${k?esc(k.name):''}">`:''}${pn?`<p class="tz">PIN: 4 číslice</p><input class="gin" id="gp1" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="PIN"><input class="gin" id="gp2" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="PIN znovu">`:''}<p class="gmsg" id="gmsg"></p><button class="gbtn go" id="gok">Uložit</button><button class="gbtn" id="gback">Zpět</button>`);
+  gOn(`<h2>${title?esc(title):mode==='add'?'Nové dítě':esc(k.name)}</h2>${nm?`<input class="gin" id="gname" maxlength="20" autocomplete="off" placeholder="Jméno" value="${k?esc(k.name):''}">`:''}${pn?`<p class="tz">PIN: 4 číslice</p><input class="gin" id="gp1" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="PIN"><input class="gin" id="gp2" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="PIN znovu">`:''}${mode==='add'?'<p class="tz">PIN se vygeneruje automaticky:</p><div class="pinv" id="gpin">····</div>':''}<p class="gmsg" id="gmsg"></p><button class="gbtn go" id="gok">Uložit</button><button class="gbtn" id="gback">Zpět</button>`);
   $('gback').onclick=must?scrStart:()=>panel();
+  // nové dítě: 4místný PIN se vygeneruje sám a je jedinečný mezi dětmi; rodič ho vidí a poznamená si ho
+  if(mode==='add'){G.autoPin=null;genPin().then(p=>{G.autoPin=p;const e=$('gpin');if(e)e.textContent=p})}
   $('gok').onclick=async()=>{if(G.busy)return;let name,pin;
     if(nm){name=$('gname').value.trim();if(!name)return gMsg('Napiš jméno.');if(DEV.kids.some(x=>x!==k&&x.name.toLowerCase()===name.toLowerCase()))return gMsg('Toto jméno už tu je.')}
+    if(mode==='add'&&!G.autoPin)return gMsg('Chvilku počkej, PIN se generuje.')
     if(pn){const a=$('gp1').value,b=$('gp2').value;if(!/^\d{4}$/.test(a))return gMsg('PIN musí mít 4 číslice.');if(a!==b)return gMsg('PINy se neshodují.');G.busy=true;
       // každé dítě musí mít jiný PIN, jinak by se jedno přihlásilo za druhé
       for(const x of DEV.kids)if(x!==k&&await okHash(a,x.pin)){G.busy=false;return gMsg('Tento PIN už má jiné dítě, zvol jiný.')}
       pin=await mkHash(a);G.busy=false}
-    if(mode==='add'){const id='d'+Date.now().toString(36);if(!DEV.kids.length)adopt(id);DEV.kids.push({id,name,pin:null,plen:0,fail:0})}
+    if(mode==='add'){const id='d'+Date.now().toString(36);if(!DEV.kids.length)adopt(id);DEV.kids.push({id,name,pin:await mkHash(G.autoPin),plen:4,fail:0})}
     else{if(nm)k.name=name;if(pn){k.pin=pin;k.plen=$('gp1').value.length;k.fail=0}}
-    saveDev();panel(mode==='add'?`Přidáno: ${name}`:'Uloženo.')}}
+    saveDev();panel(mode==='add'?`Přidáno: ${name} · PIN ${G.autoPin}`:'Uloženo.')}}
+// náhodný 4místný PIN, který nepatří jinému dítěti (porovnává se s uloženými otisky)
+async function genPin(){for(;;){const p=String(1000+Math.floor(Math.random()*9000));let dup=false;for(const x of DEV.kids)if(x.pin&&await okHash(p,x.pin)){dup=true;break}if(!dup)return p}}
 // první dítě převezme jen nastavení a vzhled; výsledky nepřihlášeného se přestanou ukazovat (vrátí se, jen když rodič odebere všechny děti)
 function adopt(id){['kn-lay','kn-d1','kn-d2','kn-dm','kn-theme'].forEach(n=>{try{const v=localStorage.getItem(n);if(v!=null)localStorage.setItem('kn-'+id+'-'+n.slice(3),v)}catch(e){}})}
 // vynulování: výsledky, hvězdičky a Trénink; nastavení příkladů a vzhled zůstávají

@@ -913,14 +913,13 @@ function parentAsk(force){if(!force&&(busy||(S&&S.started)||$('modal').classList
   if(!DEV.parent){scrFirst();return}
   force=force===true||!DEV.kids.length;
   G={mode:'code'};
-  gOn(`<h2>Zadejte aktuální kód</h2><input class="gin" id="gcode" type="password" inputmode="numeric" autocomplete="off"${DEV.plen?` maxlength="${DEV.plen}"`:''}><p class="gmsg" id="gmsg"></p>${DEV.plen?'':'<button class="gbtn go" id="gok">Otevřít</button>'}${force?'':'<button class="gbtn" id="gback">Zpět</button>'}`);
+  gOn(`<h2>Zadejte aktuální kód</h2><input class="gin" id="gcode" type="password" inputmode="numeric" autocomplete="off" maxlength="6"><p class="gmsg" id="gmsg"></p>${force?'':'<button class="gbtn" id="gback">Zpět</button>'}`);
   if(DEV.pfail>=MAXF)gMsg('Rodičovský kód je zamčený. Otevře ho jen centrální kód.');
   if(!force)$('gback').onclick=gateHome;
-  // správný kód otevře rodičovský režim hned při psaní; špatný se počítá jako pokus při plné délce nebo po Otevřít
-  $('gcode').oninput=()=>{const c=$('gcode').value;if(c.length>=6)codeTry(c,!!DEV.plen&&c.length>=DEV.plen)};
+  // kód má nejvýš 6 číslic: 7. číslici pole nepustí, při 6 číslicích se kód hned ověří
+  $('gcode').oninput=()=>{const c=$('gcode').value;if(c.length>=6)codeTry(c,true)};
   if($('gok'))$('gok').onclick=()=>{const c=$('gcode').value;if(c)codeTry(c,true)}}
 async function codeTry(c,final){if(G.mode!=='code')return;
-  // do pole jde napsat jen tolik znaků, kolik má rodičovský kód (délka se u staršího kódu naučí při prvním správném zadání)
   // pevný kód platí jen do první změny rodičovského kódu (pak už jen vlastní kód rodiče a centrální kód)
   const okP=DEV.pfail<MAXF&&await okHash(c,DEV.parent),ok=okP||(!DEV.parent&&await okFixed(c))||await okCentral(c);
   if(G.mode!=='code'||!$('gcode')||$('gcode').value!==c)return;
@@ -933,7 +932,7 @@ async function codeTry(c,final){if(G.mode!=='code')return;
 // první spuštění (na zařízení ještě není rodičovský kód): hra se otevře až po změně kódu
 // nejdřív dosavadní kód (pevný kód ze zdroje, nebo centrální), pak nový rodičovský kód dvakrát; oba jen jako otisk
 function scrFirst(){G={mode:'first'};
-  gOn(`<h2 class="h1r">Zadejte kód, který vám byl sdělen</h2><input class="gin" id="gcode" type="password" inputmode="numeric" autocomplete="off" placeholder="Sdělený kód"><p class="gmsg" id="gmsg"></p><button class="gbtn go" id="gok">Pokračovat</button>`);
+  gOn(`<h2 class="h1r">Zadejte kód, který vám byl sdělen</h2><input class="gin" id="gcode" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="Sdělený kód"><p class="gmsg" id="gmsg"></p><button class="gbtn go" id="gok">Pokračovat</button>`);
   // sdělený kód jde zkusit 3×; pak je 5 minut zamčeno (otevře jen centrální kód) a potom jsou zase 3 pokusy
   const MAXFIRST=3,FLOCK=5*60000,left=()=>(DEV.flock||0)+FLOCK-Date.now(),
     lock=()=>{if((DEV.ffail||0)<MAXFIRST)return false;if(left()>0)return true;DEV.ffail=0;DEV.flock=0;saveDev();return false},
@@ -947,7 +946,8 @@ function scrFirst(){G={mode:'first'};
     if(!final)return;
     $('gcode').value='';if(!lock()){DEV.ffail=(DEV.ffail||0)+1;if(DEV.ffail>=MAXFIRST)DEV.flock=Date.now();saveDev()}
     if(lock())tick();else gMsg('Špatný kód. '+pokusy(MAXFIRST-DEV.ffail))};
-  $('gcode').oninput=()=>{if($('gcode').value.length>=6)go(false)};
+  // kód má nejvýš 6 číslic: 7. číslici pole nepustí, při 6 číslicích se kód hned ověří
+  $('gcode').oninput=()=>{if($('gcode').value.length>=6)go(true)};
   $('gok').onclick=()=>go(true)}
 function scrFirstNew(){G={mode:'firstnew'};
   gOn(`<h2 class="h1r">Vytvořte vlastní rodičovský kód</h2><p>Zvolte kód ze 6 číslic a zadejte ho dvakrát.</p><p class="tz" style="text-align:center">Kód si dobře zapamatujte nebo zapište.<br>Bez něj se do rodičovského režimu nedostanete.</p><input class="gin" id="gc1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Nový kód"><input class="gin" id="gc2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Znovu pro kontrolu"><p class="gmsg" id="gmsg"></p><button class="gbtn go" id="gok">Uložit</button>`);

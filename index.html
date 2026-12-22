@@ -949,8 +949,11 @@ function scrFirst(){G={mode:'first'};
   // kód má nejvýš 6 číslic: 7. číslici pole nepustí, při 6 číslicích se kód hned ověří
   $('gcode').oninput=()=>{if($('gcode').value.length>=6)go(true)};
   $('gok').onclick=()=>go(true)}
+// po 6 číslicích kurzor sám přeskočí do dalšího pole (není třeba ťukat myší); uloží se až tlačítkem Uložit nebo Enterem
+function autoNext(ids){ids.forEach((id,i)=>{const el=$(id),n=$(ids[i+1]);if(el&&n)el.addEventListener('input',()=>{if(el.value.length>=6&&!n.value)n.focus()})})}
 function scrFirstNew(){G={mode:'firstnew'};
   gOn(`<h2 class="h1r">Vytvořte vlastní rodičovský kód</h2><p>Zvolte kód ze 6 číslic a zadejte ho dvakrát.</p><p class="tz" style="text-align:center">Kód si dobře zapamatujte nebo zapište.<br>Bez něj se do rodičovského režimu nedostanete.</p><input class="gin" id="gc1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Nový kód"><input class="gin" id="gc2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Znovu pro kontrolu"><p class="gmsg" id="gmsg"></p><button class="gbtn go" id="gok">Uložit</button>`);
+  autoNext(['gc1','gc2']);
   $('gok').onclick=async()=>{const a=$('gc1').value,b=$('gc2').value;if(!/^\d{6}$/.test(a))return gMsg('Kód musí mít 6 číslic.');if(a!==b)return gMsg('Kódy se neshodují.');
     if(await okFixed(a))return gMsg('Nový kód musí být jiný než dosavadní.');
     if(await pinTaken(a.slice(0,4)))return gMsg('První 4 číslice kódu jsou PIN uživatele, zvolte jiný kód.');
@@ -963,7 +966,7 @@ G={mode:'start'};lastAct=Date.now();
 // změna rodičovského kódu: platný kód + nový kód dvakrát (oba jen jako otisk); špatný platný kód se počítá jako pokus
 function scrSetParent(){G={mode:'set'};const back=!DEV.kids.length?scrStart:PM?()=>panel():gateHome;
   gOn(`<h2>Změna rodičovského kódu</h2><input class="gin" id="gcode" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Platný kód"><p class="tz">Nový kód: 6 číslic, zadejte ho dvakrát.</p><input class="gin" id="gc1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Nový kód"><input class="gin" id="gc2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Nový kód znovu"><p class="tz" style="text-align:center">Kód si dobře zapamatujte nebo zapište.<br>Bez něj se do rodičovského režimu nedostanete.</p><p class="gmsg" id="gmsg"></p><button class="gbtn go" id="gok">Uložit</button><button class="gbtn" id="gback">Zpět</button>`);
-  $('gback').onclick=back;
+  $('gback').onclick=back;autoNext(['gcode','gc1','gc2']);
   $('gok').onclick=async()=>{if(G.busy)return;const o=$('gcode').value,a=$('gc1').value,b=$('gc2').value;
     if(!o)return gMsg('Zadejte platný kód.');
     if(!/^\d{6}$/.test(a))return gMsg('Nový kód musí mít 6 číslic.');if(a!==b)return gMsg('Nové kódy se neshodují.');
